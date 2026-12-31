@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+*.swp
+*.zip
+.release/
+.venv/
+__pycache__/
+# The design document stays on this computer
+*.pdf

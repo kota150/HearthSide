@@ -1,0 +1,22 @@
+## Interface: 16001
+## Title: |cffe8a33dHearthSide|r - Alt Management
+## Notes: All your characters in one window, a campfire where they gather, and mail to any of them in a few clicks
+## Author: Kota150
+## Version: @project-version@
+## SavedVariables: HearthSideDB
+## OptionalDeps: GuildBankToons
+## IconTexture: Interface\Icons\INV_Misc_Rune_01
+## AddonCompartmentFunc: HearthSide_OnCompartmentClick
+
+Core.lua
+RecipeData.lua
+StandIns.lua
+Scan.lua
+Gear.lua
+Tooltip.lua
+Mail.lua
+Crafts.lua
+Widgets.lua
+Gathering.lua
+UI.lua
+CraftUI.lua

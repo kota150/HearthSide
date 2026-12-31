@@ -1,0 +1,10 @@
+name: Feature idea
+description: Suggest something new for HearthSide
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like the addon to do, and why would it help?
+    validations:
+      required: true

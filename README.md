@@ -1,0 +1,77 @@
+# HearthSide
+
+<img src="docs/logo/hearthside-logo-400.png" width="160" alt="Four travellers around a campfire">
+
+All your characters in one window, a campfire where they gather, and mail to any of them in a few clicks. For **WoW Forever**.
+
+An addon only sees the character you're playing, so **log in to each character once**, and open its bank and its profession windows once. HearthSide remembers the rest.
+
+## Your characters
+Click the minimap button, or type `/hs`.
+
+- **Alts**: level, item level, professions, gold and how old the bank information is. Click a character for its gear, bags and bank. Right-click to hide or forget it.
+- **Inventory**: everything everyone has. Search by name, pick a character, or look only in bags or banks. Hover an item to see who has it.
+- **To-do notes**: write one on a character's page and it appears when you log in to that character, until you tick it off.
+- **Expiring mail**: a warning at login when another character's mail has less than three days left.
+
+## The Gathering
+Your characters around a fire, across the top of the Alts tab. For a small window with just the scene, right-click the minimap button, type `/hs camp`, or set a key.
+
+Signs show who needs you: **asleep** is fully rested, an **envelope** is mail waiting (**red**: it expires soon), a **bag** is nearly full bags. Hover for the details.
+
+| Spot | Unlocks when you have |
+| --- | --- |
+| Roadside campfire | always |
+| Inn common room | 1 character at level 20 |
+| Capital city square | 2 characters at level 40 |
+
+The newest spot is used unless you pick one in Settings. Spots stay unlocked for good.
+
+The game can't draw a character that's logged out, so your alts are played by stand-ins of the same race, gender and usually class. You are drawn as yourself.
+
+## Quick mail
+At a mailbox the Gathering opens beside the mail window (or click the **Alts** tab on it):
+
+1. Click a character, or drop an item on one.
+2. Click items in your bags. Shift-click for part of a stack.
+3. **Fill** puts it all in the letter. Check it.
+4. **Send**. More than 12 items? Press Fill again for the next letter.
+
+Nothing is sent until you press Send. Only characters of the same faction and ruleset are offered, because the others can't get your mail.
+
+## To Craft: farm on one character for another
+1. Open each crafter's profession windows once, so HearthSide knows their recipes and materials.
+2. Click a character, open its **Crafts** tab and add what you want made.
+3. `/hs craft` (the **To Craft** tab) adds up the materials: what to **farm**, what to **buy** from a vendor, what to **make first**, and what you already have on any character.
+
+Tick **Show the farming list on screen** to keep the farming part in view while you're out. Hovering an item also says if it's on the list and how many you have. Crafting something takes it off the list.
+
+At a mailbox, click the crafter and press **Select To Craft items**: it picks out everything in your bags that character needs, splitting stacks to the right amount and keeping back what you need for your own crafts. Then Fill and Send as usual.
+
+**Break down into raw materials** turns "30 Bolts of Linen" into "60 Linen Cloth" when one of your characters can make the bolts. Only characters who can mail each other are counted together.
+
+## Recipe tooltips
+Hover a pattern, plan, recipe, formula or schematic to see who knows it, who can learn it and who needs more skill. "Not scanned" means that character hasn't opened that profession's window yet.
+
+## Commands
+`/hs` · `/hs camp` · `/hs craft` · `/hs search linen` · `/hs forget Full Name` · `/hs debug`
+
+Works beside GuildHold: only one of the two mail panels shows at a time, and the Alts tab switches between them.
+
+## For developers
+```
+python3 -m venv .venv && .venv/bin/pip install lupa pillow
+.venv/bin/python tests/run_tests.py                 # plays the addon in a simulated client
+.venv/bin/python tests/render.py OUTDIR CACHE       # draws every window (see the top of the file for CACHE)
+python3 tools/check_api.py wow-ui-source/Interface/AddOns   # needs luajit; checks every game function used exists
+python3 tools/make_logo.py                         # redraws the logo
+python3 tools/make_data.py BUILD CACHE              # rebuilds RecipeData.lua and StandIns.lua for a new game build
+```
+Gathering spots are a table at the top of `Gathering.lua`. Public domain (Unlicense).
+
+## Releasing
+Pushing a version tag builds the ZIP, makes a GitHub release and uploads to CurseForge:
+```
+git tag v1.0.0-beta1 && git push origin v1.0.0-beta1    # "beta" in the tag marks it as a beta there
+```
+The CurseForge upload needs `## X-Curse-Project-ID` in `HearthSide.toc` and a `CF_API_KEY` secret on this repo. Without them you still get the GitHub release.

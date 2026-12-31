@@ -1,0 +1,26 @@
+name: Bug report
+description: Something in HearthSide isn't working right
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: debug
+    attributes:
+      label: Debug report
+      description: Type /hs debug in game and paste what it prints. It includes your character's name, so remove that if you like.
+  - type: textarea
+    id: lua-error
+    attributes:
+      label: Lua error (if any)
+      description: To see errors, type /console scriptErrors 1 in chat, or use an addon like BugSack.
+      render: text
+  - type: input
+    id: other-addons
+    attributes:
+      label: Other mail, bag or alt addons you use

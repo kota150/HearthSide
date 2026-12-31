@@ -1,0 +1,8 @@
+<Bindings>
+    <Binding name="HEARTHSIDE_TOGGLE" header="HEARTHSIDE">
+        HearthSide_Toggle()
+    </Binding>
+    <Binding name="HEARTHSIDE_CAMP">
+        HearthSide_ToggleGathering()
+    </Binding>
+</Bindings>
