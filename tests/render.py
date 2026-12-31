@@ -196,7 +196,8 @@ c('NS.db.characters.A1.gear={}; for i=1,18 do if i~=7 and i~=2 then NS.db.charac
 c('NS.UI.Open("bags","A1"); run(1)'); shot(c, [W], 'bags')
 c('''local r={}; for id in pairs(RECIPES) do if id>600 then r[id]=true; NS.Crafts.Learn(id,197) end end; NS.me.professions[197].scanned=1; NS.me.professions[197].recipes={}
 for id in pairs(r) do NS.me.professions[197].recipes[id]=RECIPES[id].name end; NS.Crafts.Add(NS.guid,2389,30); NS.Crafts.Add(NS.guid,7418,3); NS.Crafts.Add(NS.guid,3915,4); NS.db.characters.A1.bags.items[2320]=30; NS.db.settings.farmList=true; NS.UI.Open("crafts",NS.guid); run(1)'''); shot(c, [W], 'crafts')
-c('NS.UI.Open("tocraft"); run(1)'); shot(c, [W, 'HearthSideFarmList'], 'tocraft'); c('NS.db.settings.farmList=false; NS.Changed(); run(1)')
+c('NS.UI.Open("tocraft"); run(1)'); shot(c, [W, 'HearthSideFarmList'], 'tocraft'); c('NS.UI.Open("makers"); run(1)'); shot(c, [W], 'makers')
+c('for i=1,40 do NS.db.gold[math.floor(NS.Now()/86400)-i]=30000000-i*400000+(i%5)*900000 end; NS.UI.Open("gold"); run(1)'); shot(c, [W], 'gold'); c('NS.db.settings.farmList=false; NS.Changed(); run(1)')
 c('NS.db.settings.style="models"; NS.Changed(); NS.UI.Open("alts"); run(1)'); shot(c, [W], 'models'); c('NS.db.settings.style="figures"; NS.Changed()')
 c('NS.UI.win:Hide(); slash("camp"); run(5)'); shot(c, [GA], 'gathering')
 c('openMailbox(); run(3); NS.Mail.SetTarget("A2"); for i,s in ipairs(NS.Mail.Stacks()) do if i<4 then NS.Mail.Select(s,i==1 and 3 or nil) end end; NS.Crafts.Add("A2",3915,1); NS.Changed(); run(1)'); shot(c, ['MailFrame', GA], 'mailbox')
@@ -204,6 +205,9 @@ c('closeMailbox(); NS.db.settings.spot="inn"; slash("camp"); slash("camp"); NS.C
 c('NS.db.settings.spot="campfire"; NS.Changed(); run(5)'); shot(c, [GA], 'campfire')
 c('NS.db.settings.style="list"; openMailbox()'); shot(c, ['MailFrame', GA], 'list')
 c('closeMailbox(); NS.db.settings.style="figures"'); c('NS.me.todo={"Train at level 42","Sell the ore"}; NS.UI.ShowNotices()'); shot(c, ['HearthSideNotes'], 'notes')
+if ONLY in ('', 'spots'):
+    for s in ('harbor', 'festival'):
+        c('NS.Gathering.Close(); NS.db.unlocked.%s=true; NS.db.settings.spot="%s"; NS.UI.Open("alts"); NS.Changed(); run(3)' % (s, s)); shot(c, [W], 'spots-' + s)
 if ONLY in ('', 'painted'):  # everyone who has a painted sheet, moving about
     WHO = (('MAGE', 'Orc', 2), ('WARRIOR', 'Tauren', 3), ('DRUID', 'NightElf', 3), ('HUNTER', 'Troll', 3), ('SHAMAN', 'Tauren', 2), ('ROGUE', 'Scourge', 2), ('WARLOCK', 'Orc', 3), ('PRIEST', 'Scourge', 3), ('PALADIN', 'Troll', 2))
     ALTS = [alt('G%d' % i, '%s %s' % (r, k.title()), k, r, x, 50 - i, 'c.rested.percent=%d;' % (100 if k == 'DRUID' else 5) + ('c.mailbox={letters={NS.Now()+86400*2}};' if i % 2 else '')) for i, (k, r, x) in enumerate(WHO)]

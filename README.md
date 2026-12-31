@@ -24,7 +24,11 @@ Who should you play next? The **Today** tab (`/hs today`) puts the character tha
 
 <img src="docs/screenshots/today.png" width="600" alt="The Today tab: characters sorted by who needs you, and a list of what's coming up">
 
-Click a character and open its **Progress** tab for its cooldowns, lockouts and time played. The game only shares these at certain moments: open a profession's window after using a cooldown, and type `/played` once on each character.
+Click a character and open its **Progress** tab for its cooldowns, lockouts, time played, keys and attunements, reputations and auctions. The game only shares these at certain moments: open a profession's window after using a cooldown, type `/played` once on each character, and look at your own auctions at the auction house. Keys and attunements follow the classic game's quests and items.
+
+**Gold over time**: click the total on the Alts tab (`/hs gold`) for the last 30 days.
+
+<img src="docs/screenshots/gold.png" width="600" alt="The gold page: a bar for each of the last 30 days">
 
 ## The Gathering
 Your characters around a fire, across the top of the Alts tab. For a small window with just the scene, right-click the minimap button, type `/hs camp`, or set a key.
@@ -36,6 +40,8 @@ Signs show who needs you: **asleep** is fully rested, an **envelope** is mail wa
 | Roadside campfire | always |
 | Inn common room | 1 character at level 20 |
 | Capital city square | 2 characters at level 40 |
+| Harbor dock | 3 characters at level 50 |
+| Festival grounds | 5 characters at level 60 |
 
 The newest spot is used unless you pick one in Settings. Spots stay unlocked for good.
 
@@ -84,11 +90,15 @@ At a mailbox, click the crafter and press **To Craft items**: it picks out every
 
 **Break down into raw materials** turns "30 Bolts of Linen" into "60 Linen Cloth" when one of your characters can make the bolts. Only characters who can mail each other are counted together.
 
+**What can we make?** (`/hs make`, or the button on the To Craft tab) searches every recipe your characters know, with who knows it and whether you have the materials.
+
+<img src="docs/screenshots/makers.png" width="600" alt="What can we make: a searchable list of recipes and who knows them">
+
 ## Recipe tooltips
 Hover a pattern, plan, recipe, formula or schematic to see who knows it, who can learn it and who needs more skill. "Not scanned" means that character hasn't opened that profession's window yet.
 
 ## Commands
-`/hs` · `/hs today` · `/hs camp` · `/hs craft` · `/hs rules` · `/hs search linen` · `/hs forget Full Name` · `/hs debug`
+`/hs` · `/hs today` · `/hs camp` · `/hs craft` · `/hs rules` · `/hs make` · `/hs gold` · `/hs search linen` · `/hs forget Full Name` · `/hs debug`
 
 Works beside GuildHold: only one of the two mail panels shows at a time, and the Alts tab switches between them.
 

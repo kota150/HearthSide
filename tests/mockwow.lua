@@ -272,7 +272,7 @@ end
 EVENTS = {}
 for e in ([[ADDON_LOADED PLAYER_LOGIN PLAYER_LOGOUT PLAYER_LEVEL_UP BAG_UPDATE_DELAYED PLAYERBANKSLOTS_CHANGED BANKFRAME_OPENED BANKFRAME_CLOSED PLAYER_MONEY UPDATE_EXHAUSTION
   PLAYER_UPDATE_RESTING SKILL_LINES_CHANGED TRADE_SKILL_SHOW TRADE_SKILL_LIST_UPDATE NEW_RECIPE_LEARNED MAIL_INBOX_UPDATE UPDATE_PENDING_MAIL PLAYER_EQUIPMENT_CHANGED
-  PLAYER_AVG_ITEM_LEVEL_UPDATE MAIL_SEND_SUCCESS MAIL_FAILED MAIL_SHOW MAIL_CLOSED ITEM_LOCK_CHANGED GET_ITEM_INFO_RECEIVED UNIT_SPELLCAST_SUCCEEDED UPDATE_INSTANCE_INFO TIME_PLAYED_MSG]]):gmatch("%S+") do EVENTS[e] = true end
+  PLAYER_AVG_ITEM_LEVEL_UPDATE MAIL_SEND_SUCCESS MAIL_FAILED MAIL_SHOW MAIL_CLOSED ITEM_LOCK_CHANGED GET_ITEM_INFO_RECEIVED UNIT_SPELLCAST_SUCCEEDED UPDATE_INSTANCE_INFO TIME_PLAYED_MSG UPDATE_FACTION QUEST_TURNED_IN OWNED_AUCTIONS_UPDATED]]):gmatch("%S+") do EVENTS[e] = true end
 Enum = { BagIndex = { Keyring = -1, Backpack = 0, Bag_1 = 1, Bag_2 = 2, Bag_3 = 3, Bag_4 = 4, ReagentBag = 5 }, ItemClass = { Recipe = 9 }, TooltipDataType = { Item = 0 }, CraftingReagentType = { Modifying = 0, Basic = 1 }, ModelLightType = { Directional = 0, Point = 1 },
   GameRule = { HardcoreRuleset = 1, PvPRuleset = 2, RPRuleset = 3 } }
 for i = 1, 9 do Enum.BagIndex["CharacterBankTab_" .. i] = 5 + i end
@@ -282,7 +282,7 @@ ColoredProgressBarMixin = { ColorType = { Blue = 1 } }
 ATLAS = {}
 for a in ([[raceicon-human-male raceicon-human-female raceicon-gnome-male raceicon-gnome-female raceicon-dwarf-male raceicon-dwarf-female raceicon-nightelf-male raceicon-nightelf-female
   raceicon-orc-male raceicon-orc-female raceicon-troll-male raceicon-troll-female raceicon-tauren-male raceicon-tauren-female raceicon-undead-male raceicon-undead-female raceicon-skyborne-male-c60 raceicon-skyborne-female-c60
-  housing-dashboard-bg-elwynn housing-dashboard-bg-duratar shop-card-generic-tradingpost charactercreate-startingzone-worgen charactercreate-startingzone-magharorc
+  housing-dashboard-bg-elwynn housing-dashboard-bg-duratar shop-card-generic-tradingpost charactercreate-startingzone-worgen charactercreate-startingzone-magharorc charactercreate-startingzone-kultiran charactercreate-startingzone-troll charactercreate-startingzone-pandaren charactercreate-startingzone-vulpera
   scoreboard-charactermodels-shadow charactercreate-ring-select QuestBG-Parchment]]):gmatch("%S+") do ATLAS[a] = true; ATLAS[a:gsub("^raceicon%-", "raceicon128-")] = true end
 C_Texture = { GetAtlasInfo = function(a) if ATLAS[a] then return { file = "atlas:" .. a, leftTexCoord = 0, rightTexCoord = 1, topTexCoord = 0, bottomTexCoord = 1, width = 100, height = 100 } end end }
 function GetRaceAtlas(race, gender, big) return (big and "raceicon128-" or "raceicon-") .. (race == "scourge" and "undead" or race) .. "-" .. gender end
@@ -387,6 +387,12 @@ function GetMoney() return MONEY end
 function GetMoneyString(c) return ("%d|cffffd700g|r %02d|cffc7c7cfs|r %02d|cffeda55fc|r"):format(math.floor(c / 10000), math.floor(c / 100) % 100, c % 100) end
 function GetProfessions() local p = ME.professions or {}; return p[1] and 1, p[2] and 2, nil, p[3] and 3, p[4] and 4 end
 function GetProfessionInfo(i) local p = ME.professions[i]; return p[1], 1, p[3], p[4], 0, 0, p[2] end
+C_Reputation = { GetNumFactions = function() return #FACTIONS end, GetFactionDataByIndex = function(i) local f = FACTIONS[i]; return { factionID = f[1], name = f[2], reaction = f[3], currentReactionThreshold = f[4], nextReactionThreshold = f[5], currentStanding = f[6], isHeader = f[7] or false, isHeaderWithRep = false } end }
+for i, n in ipairs({ "Hated", "Hostile", "Unfriendly", "Neutral", "Friendly", "Honored", "Revered", "Exalted" }) do _G["FACTION_STANDING_LABEL" .. i] = n end
+C_QuestLog = { IsQuestFlaggedCompleted = function(id) return QUESTS[id] or false end }
+function C_Item.GetItemCount(id) local n = 0; for _, b in pairs(BAGS) do for _, s in ipairs(b) do if s.id == id then n = n + (s.n or 1) end end end return n end
+Enum.AuctionStatus = { Active = 0, Sold = 1 }
+C_AuctionHouse = { GetNumOwnedAuctions = function() return #AUCTIONS end, GetOwnedAuctionInfo = function(i) local a = AUCTIONS[i]; return { itemKey = { itemID = a[1] }, quantity = a[2], timeLeftSeconds = a[3], status = a[4] or 0, buyoutAmount = 100 } end }
 function GetNumSavedInstances() return #SAVED end
 function GetSavedInstanceInfo(i) return unpack(SAVED[i], 1, 12) end
 function RequestRaidInfo() C_Timer.After(0.5, function() fire("UPDATE_INSTANCE_INFO") end) end
@@ -432,7 +438,7 @@ function RESET()
   CLOCK, ORDER, frames, TIMERS, ERRORS, PRINTED, SOUNDS, MODELLOADS = 1000, 0, {}, {}, {}, {}, 0, 0
   UNLOADED, REQUESTED, SENTMAIL, ATTACHED, INBOX = {}, {}, {}, {}, {}
   CURSOR, REFUSE, NOSPLIT, NEWMAIL, TRADE, BANKOPEN, SHIFT, BROKENMODELS, TOOLTIP, MENU, POPUP = nil
-  SAVED, COOLDOWNS = {}, {}
+  SAVED, COOLDOWNS, FACTIONS, QUESTS, AUCTIONS = {}, {}, {}, {}, {}
   LAG, MONEY, ILVL, GEAR = 0.2, 1234567, 31, { [1] = 935, [5] = 935, [16] = 1482 }
   BAGS = { [0] = { size = 16, { id = 6948, bound = true }, { id = 2589, n = 20 }, { id = 2589, n = 12 }, { id = 858, n = 5 }, { id = 5350, n = 10 }, { id = 12 } }, [1] = { size = 6, { id = 2770, n = 10 } } }
   for i = 6, 14 do BAGS[i] = { size = 0 } end

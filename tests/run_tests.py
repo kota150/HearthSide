@@ -443,6 +443,32 @@ def rules_leave_what_you_need():
 def rules_stay_inside_a_faction():
     c = client(alt('P-h', 'Hog', race='Orc', extra='c.faction="Horde"')); c('NS.db.stock["P-h"]={[2589]=50}; NS.Rules.SetKind(5,"P-h")'); eq(c.get('next((NS.Rules.Plan()))'), None)
 
+# The long game ----------------------------------------------------------------------------------------------------------------------------
+@test
+def reputations_keys_and_auctions():
+    c = client(setup='FACTIONS={{0,"Alliance",4,0,0,0,true},{72,"Stormwind",6,9000,21000,12000},{21,"Booty Bay",4,0,3000,50}}; QUESTS={[7848]=true}; BAGS[1]={size=6,{id=7146}}; ME.level=60; ITEMS[7146]={"The Scarlet Key",1,"INV_Misc_Key_01",13}')
+    c('AUCTIONS={{2589,20,7200},{858,5,90000},{2770,1,nil,1}}; fire("OWNED_AUCTIONS_UPDATED"); run(1); NS.UI.Open("progress",NS.guid); run(.5)'); t = c.get('texts()')
+    has(t, 'Honored|cff808080  3000 / 12000'); assert t.index('Stormwind') < t.index('Booty Bay'); lacks(t, 'Alliance'); has(t, 'Molten Core\n|cff40ff40Done'); has(t, 'The Scarlet Key\n|cff40ff40Done'); has(t, 'Blackwing Lair\n|cff808080Not yet'); has(t, 'Linen Cloth x20\nends in 2 hours')
+    c('FACTIONS={{21,"Booty Bay",5,3000,9000,3100}}; fire("UPDATE_FACTION"); run(3)'); eq(c.get('#NS.Record.Reps(NS.me)'), 2); eq(c.get('NS.me.reps[21].reaction'), 5)
+    c.reload('ME={guid="P-2",first="Zed",last="Ironwood",class="ROGUE",race="Gnome",level=10}; CLOCK=CLOCK+10000'); c(CAST); c('NS.UI.Open("today"); run(.5)'); t = c.get('texts()'); has(t, '1 auction has ended'); has(t, 'Auction ends')
+    c.reload('CLOCK=CLOCK+100'); c('fire("MAIL_INBOX_UPDATE"); run(1)'); eq(c.get('#NS.me.auctions.list'), 1)
+
+@test
+def what_can_we_make():
+    c = client(); c(SEW + 'NS.UI.Open("tocraft"); run(.5); button("What can we make?"):Click(); run(.5)'); t = c.get('texts()'); has(t, 'Red Linen Robe'); has(t, 'Tailoring: |cff3fc7ebAnna Ironwood')
+    c('for _,f in ipairs(frames) do if f.kind=="EditBox" and f:IsVisible() then f:SetText("robe") end end; run(.5)'); lacks(c.get('texts()'), 'Brown Linen Shirt'); c('button("Add"):Click(); run(.3)'); eq(c.get('NS.Crafts.Planned(NS.guid,2389)'), 1); has(c.get('texts()'), 'On list: 1')
+
+@test
+def gold_over_time():
+    c = client(BO); c('slash("gold"); run(.5)'); has(c.get('texts()'), 'Come back tomorrow'); c('days(1); MONEY=MONEY+50000; fire("PLAYER_MONEY"); run(3); days(9); NS.UI.Refresh()')
+    h = c.get('NS.Record.History(12)'); eq([h[i] for i in range(1, 13)], [False] + [1235567] + [1285567] * 10)
+    t = c.get('texts()'); lacks(t, 'Come back tomorrow'); has(t, 'Not known yet'); c('days(400); NS.Record.Gold()'); eq(c.get('(function() local n=0; for _ in pairs(NS.db.gold) do n=n+1 end return n end)()'), 1)
+
+@test
+def five_gathering_spots():
+    c = client(*[alt('P-%d' % i, 'Alt%s' % chr(65 + i), level=60) for i in range(5)]); c('NS.Gathering.CheckUnlocks()'); eq(c.get('NS.Gathering.Spot().key'), 'festival'); eq(c.get('NS.Gathering.NextSpot()'), None)
+    for s in ('harbor', 'festival'): c('NS.db.settings.spot="%s"; slash("camp"); run(1); slash("camp")' % s)
+
 @test
 def expiring_mail_warning():
     c = client(alt('P-m', 'Mia', extra='c.mailbox={letters={NS.Now()+86400*2+5000}}')); c.reload(); c(CAST); has(c.get('texts()'), 'expires in 2 days'); has(c.get('table.concat(PRINTED,"")'), 'Mia Ironwood')

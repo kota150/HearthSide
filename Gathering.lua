@@ -14,6 +14,7 @@ local function mailing() return Mail.open and win ~= nil and win:IsShown() or fa
 -- To add a spot, add an entry: who unlocks it, its backdrop (an atlas; Alliance, then Horde), light, and props as
 -- { model file, x (toward you), y (to the right), size, turn }. Characters are about 2 units tall.
 local FIRE, BRAZIER, BENCH, BARREL, TABLE = 189705, 198067, 198012, 190885, 198604
+local CRATE, ANCHOR, KEG, ROCKETS = 198168, 197838, 198004, 198269
 local MAILBOX, LAMP = { Alliance = 199999, Horde = 200007 }, 198316
 G.SPOTS = {
   { key = "campfire", name = "Roadside campfire", need = 0, level = 0,
@@ -28,6 +29,14 @@ G.SPOTS = {
     art = { Alliance = "charactercreate-startingzone-worgen", Horde = "charactercreate-startingzone-magharorc" }, crop = { 0.05, 0.95, 0.30, 0.95 },
     ambient = { 0.7, 0.68, 0.7 }, light = { 1, 0.9, 0.75 },
     props = { { MAILBOX, -1.5, 0, 0.8 }, { BRAZIER, 0.6, 0, 0.35 }, { LAMP, -2.4, -3.6, 0.6 }, { LAMP, -2.4, 3.6, 0.6 } } },
+  { key = "harbor", name = "Harbor dock", need = 3, level = 50,
+    art = { Alliance = "charactercreate-startingzone-kultiran", Horde = "charactercreate-startingzone-troll" }, crop = { 0.05, 0.95, 0.35, 0.95 },
+    ambient = { 0.72, 0.6, 0.58 }, light = { 1, 0.75, 0.5 },
+    props = { { BRAZIER, 0.5, 0, 0.4 }, { CRATE, -2.2, -2.5, 0.8, 0.4 }, { BARREL, -2, -3.6, 0.8 }, { ANCHOR, -2.3, 2.9, 0.5 }, { LAMP, -2.4, 0.2, 0.6 } } },
+  { key = "festival", name = "Festival grounds", need = 5, level = 60,
+    art = { Alliance = "charactercreate-startingzone-pandaren", Horde = "charactercreate-startingzone-vulpera" }, crop = { 0.05, 0.95, 0.35, 0.95 },
+    ambient = { 0.75, 0.66, 0.6 }, light = { 1, 0.85, 0.6 },
+    props = { { FIRE, 0.7, 0, 0.6 }, { KEG, -2.2, -2.4, 0.8 }, { KEG, -2, -3.5, 0.8, 0.8 }, { ROCKETS, -2.1, 2.5, 1.2 }, { ROCKETS, -1.9, 3.4, 1, 0.9 }, { LAMP, -2.5, -1.1, 0.6 }, { LAMP, -2.5, 1.1, 0.6 } } },
 }
 local byKey = {}
 for i, s in ipairs(G.SPOTS) do s.order = i; byKey[s.key] = s end

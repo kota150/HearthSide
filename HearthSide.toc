@@ -22,6 +22,7 @@ Mail.lua
 Crafts.lua
 Items.lua
 Rules.lua
+Record.lua
 Widgets.lua
 Figures.lua
 Gathering.lua
@@ -30,3 +31,4 @@ CraftUI.lua
 Today.lua
 ItemUI.lua
 RuleUI.lua
+RecordUI.lua

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0] - 2027-01-04
+
+- **What can we make?** A button on the To Craft tab opens a searchable list of every recipe your characters know, who knows it and whether you have the materials. Also `/hs make`.
+- **Gold over time**: click the total on the Alts tab, or type `/hs gold`, for the last 30 days.
+- The Progress tab now shows keys and attunements, reputations and auctions.
+- The Today tab tells you when auctions have ended, and Coming up shows when the next one will. HearthSide learns about auctions when a character looks at its own at the auction house.
+- Two new gathering spots: the **Harbor dock** (3 characters at level 50) and the **Festival grounds** (5 at level 60).
+
 ## [0.6.0] - 2027-01-03
 
 - **Mail rules**: say once that cloth goes to your tailor and herbs to your alchemist, by kind of material or for a single item. At a mailbox, the Mail rules button selects what goes to each character in turn. You still press Fill and Send yourself.

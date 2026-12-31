@@ -28,6 +28,7 @@ local function recipeTip(tip, r, times)
     tip:AddDoubleLine((itemName(m[1])), have .. " / " .. m[2], 1, 1, 1, enough and 0.25 or 1, enough and 1 or 0.5, 0.25)
   end
 end
+UI.RecipeTip = recipeTip
 local function whoHas(tip, id)
   for _, guid in ipairs(NS.Characters(function(c) return NS.Visible(c) and NS.SameGroup(c, NS.me) end)) do
     local c, n = NS.db.characters[guid], 0
@@ -109,6 +110,7 @@ function pages.tocraft(p)
   local mats = W.Scroll(right); mats:SetPoint("TOPLEFT", 6, -6); mats:SetPoint("BOTTOMRIGHT", -24, 6)
   local empty = W.Text(left, "GameFontDisable", "CENTER"); empty:SetPoint("CENTER"); empty:SetWidth(270)
   empty:SetText("Nothing yet. Click a character on the Alts tab, open its Crafts tab and add what you want made.")
+  local make = W.Button(p, "What can we make?", 150, function() UI.Open("makers") end); make:SetPoint("TOPRIGHT", 0, 6)
   local s = NS.db.settings
   local down = W.Check(p, "Break down into raw materials", function() return s.breakDown end, function(v) s.breakDown = v; NS.Changed() end); down:SetPoint("BOTTOMLEFT", 0, 3)
   local hud = W.Check(p, "Show the farming list on screen", function() return s.farmList end, function(v) s.farmList = v; NS.Changed() end); hud:SetPoint("BOTTOMLEFT", 358, 3)
