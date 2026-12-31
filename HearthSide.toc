@@ -6,6 +6,7 @@
 ## SavedVariables: HearthSideDB
 ## OptionalDeps: GuildBankToons
 ## IconTexture: Interface\Icons\INV_Misc_Rune_01
+## X-Curse-Project-ID: 1923628
 ## AddonCompartmentFunc: HearthSide_OnCompartmentClick
 
 Core.lua

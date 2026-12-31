@@ -1,12 +1,13 @@
 # Changelog
 
-## [1.0.0] - Unreleased
+## [0.1.0] - 2026-12-31
 
-First version.
+First release.
 
-- Alt list, character pages (gear, bags, bank), and a searchable inventory across all characters.
-- Little drawn characters for every race and class, or 3D models, or a plain list.
-- The Gathering, with a campfire, an inn and a capital city square.
-- Quick mail to your own characters, with stack splitting and several letters in a row.
-- Crafts on every character, and a To Craft list that works out what to farm, with an optional list on screen and a mailbox button that selects the materials.
-- Recipe tooltips, to-do notes and expiring mail warnings.
+- **Alts**: every character's level, item level, professions and gold in one list, with pages for gear, bags, bank and crafts.
+- **Inventory**: search everything your characters have, in bags and banks.
+- **The Gathering**: your characters as little people with the look of their race and class, wandering around a campfire, an inn or a city square. Signs show who is rested, has mail or has nearly full bags. Choose 3D models or a plain list in Settings if you prefer.
+- **Quick mail**: click a character and some items at a mailbox, then Fill and Send. Splits stacks and spreads big piles over several letters.
+- **To Craft**: pick what your characters should make and see what to farm, buy and make first, with an optional farming list on screen. **Select To Craft items** picks out the materials at a mailbox.
+- **Recipe tooltips**: see who knows a recipe, who can learn it and who needs more skill.
+- **Notes and warnings**: to-do notes that appear when you log in to a character, and a warning before another character's mail expires.

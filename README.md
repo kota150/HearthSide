@@ -72,9 +72,9 @@ Gathering spots are a table at the top of `Gathering.lua`.
 ## Releasing
 Pushing a version tag builds the ZIP, makes a GitHub release and uploads to CurseForge:
 ```
-git tag v1.0.0-beta1 && git push origin v1.0.0-beta1    # "beta" in the tag marks it as a beta there
+git tag v0.1.0 && git push origin v0.1.0    # add -beta1 to the tag to mark it as a beta there
 ```
-The CurseForge upload needs `## X-Curse-Project-ID` in `HearthSide.toc` and a `CF_API_KEY` secret on this repo. Without them you still get the GitHub release.
+The CurseForge upload uses `## X-Curse-Project-ID` in `HearthSide.toc` and needs a `CF_API_KEY` secret on this repo. Without the secret you still get the GitHub release.
 
 ## License
 Copyright (c) 2026 Kota150. All rights reserved. You may download and use HearthSide, but not modify, re-upload or redistribute it without permission. See [LICENSE](LICENSE).

@@ -5,7 +5,7 @@ CurseForge project settings
   Categories:  Bags & Inventory, Mail, Professions (pick the closest ones offered)
   License:     All Rights Reserved, same as the LICENSE file
   Logo:        docs/logo/hearthside-icon.png
-After creating it, add its number to HearthSide.toc:  ## X-Curse-Project-ID: 0000000
+  Project ID:  1923628 (already in HearthSide.toc)
 Take in-game screenshots for the Images tab: the Alts tab with the Gathering, quick mail at a mailbox, To Craft, a character page.
 -->
 <!-- Paste everything below this line into the CurseForge project description (Markdown mode). -->
