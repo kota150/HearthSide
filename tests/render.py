@@ -189,6 +189,7 @@ for i in range(24 if 'move' in ONLY else 0): c('run(.1)'); shot(c, [W], 'move%02
 c('''NS.db.characters.A3.professions[171].recipes={[501]="x"}; NS.db.characters.A3.cooldowns={[501]={name="Transmute: Arcanite",skill=171,ready=NS.Now()-50}}; NS.db.characters.A7.lockouts={{name="Molten Core",size="40 Player",raid=true,reset=NS.Now()+86400*3,bosses=10,killed=4}}
 NS.db.characters.A1.todo={"Buy arrows for the hunt"}; NS.UI.Open("today"); run(1)'''); shot(c, [W], 'today'); c('NS.UI.Open("progress","A7"); run(1)'); shot(c, [W], 'progress')
 c('NS.UI.Open("inventory"); run(1)'); shot(c, [W], 'inventory')
+c('NS.UI.Open("sweep"); run(1)'); shot(c, [W], 'sweep')
 c('NS.db.characters.A6.hidden=true; NS.UI.Open("settings"); run(1)'); shot(c, [W], 'settings'); c('NS.db.characters.A6.hidden=nil')
 c('NS.db.characters.A1.gear={}; for i=1,18 do if i~=7 and i~=2 then NS.db.characters.A1.gear[i]=({"item:935","item:1482","item:2092"})[i%3+1] end end; NS.db.characters.A1.todo={"Buy arrows for the hunt","Pick up the Mithril quest"}; NS.UI.OpenCharacter("A1"); run(1)'); shot(c, [W], 'gear')
 c('NS.UI.Open("bags","A1"); run(1)'); shot(c, [W], 'bags')

@@ -79,7 +79,7 @@ def recipe_tooltips():
     r = c.get('NS.RecipeByItem(2598)'); eq(r.skill, 197); known = 'NS.db.characters["P-a"].professions[197].recipes={[%d]="x"}' % r.spell; c(known)
     t = tip(c, 2598)
     for name, status in (('Ada', 'Known'), ('Ben', 'Needs %d (has 10)' % r.rank), ('Cy', 'Can learn'), ('Dee', 'Not scanned'), ('Anna', 'Not scanned')): has([l for l in t.split('\n') if name in l][0], status)
-    lacks(t, 'Eve'); lacks(t, 'Fin'); lacks(tip(c, 2589), 'Ada'); lacks(tip(c, 8953), 'alt')
+    lacks(t, 'Eve'); lacks(t, 'Fin'); c('NS.db.settings.itemCounts=false'); lacks(tip(c, 2589), 'Ada'); lacks(tip(c, 8953), 'alt')
     c('TOOLTIP={{leftText="Requires Tailoring (150)"}}'); t = tip(c, 99999); has(t, 'Can learn'); has(t, 'Needs 150 (has 10)')
     c('TOOLTIP=nil; NS.db.settings.recipeTooltip=false'); lacks(tip(c, 2598), 'Ada')
     c = client(BO, setup='ME.professions={}'); has(tip(c, 2598), 'No alt has Tailoring')
@@ -318,12 +318,12 @@ def mailbox_button_selects_crafts():
     anna = 'Player-1-01'
     c = client(setup='BAGS[0]={size=16,{id=2589,n=4}}; BAGS[1]={size=0}'); c(SEW + 'NS.Crafts.Add(NS.guid,2389,3)')  # 9 bolts = 18 cloth, 6 thread, 6 dye
     c.reload(MAIN.replace('{id=2589,n=5}', '{id=2589,n=20},{id=2589,n=8},{id=2320,n=20},{id=858,n=2}')); c(CAST)
-    c('openMailbox(); button("Select To Craft items"):Click()'); has(c.get('NS.Mail.status'), 'Click a character first')
+    c('openMailbox(); button("To Craft items"):Click()'); has(c.get('NS.Mail.status'), 'Click a character first')
     has(c.get('enter(slotFor("%s"))' % anna), 'carrying materials')
-    c('slotFor("%s"):Click(); grid(858):Click(); for i=1,2 do button("Select To Craft items"):Click() end' % anna)
+    c('slotFor("%s"):Click(); grid(858):Click(); for i=1,2 do button("To Craft items"):Click() end' % anna)
     eq(picked(c), [(858, 2), (2320, 6), (2589, 6), (2589, 8)])  # she has 4 of 18: a whole stack of 8, and 6 split off
     c('button("3. Fill"):Click(); run(4); button("4. Send"):Click(); run(2)'); eq(c.get('#SENTMAIL[1].items'), 4)
-    c('run(1); button("Select To Craft items"):Click()'); eq(picked(c), []); has(c.get('NS.Mail.status'), "Nothing in your bags is needed for Anna Ironwood's crafts")
+    c('run(1); button("To Craft items"):Click()'); eq(picked(c), []); has(c.get('NS.Mail.status'), "Nothing in your bags is needed for Anna Ironwood's crafts")
     lacks(c.get('enter(slotFor("%s"))' % anna), 'carrying materials')
 
 @test
@@ -395,6 +395,29 @@ def who_needs_you_most():
     c = client(alt('P-m', 'Mia', extra='c.mailbox={letters={NS.Now()+86400*2+5000}}'), alt('P-b', 'Bag', extra='c.freeSlots=0'), alt('P-f', 'Fine'), alt('P-t', 'Todd', extra='c.todo={"a","b","c","d","e","f"}'))
     c('ME.rested=0; fire("UPDATE_EXHAUSTION"); NS.UI.Open("today"); run(.5)'); t = c.get('texts()')
     i = [t.index(n) for n in ('Todd Ironwood', 'Mia Ironwood', 'Bag Ironwood', 'Fine Ironwood')]; eq(i, sorted(i)); has(t, 'and 3 more things'); has(t, 'Doing fine'); has(t, 'Bags are full')
+
+# Items across characters ------------------------------------------------------------------------------------------------------------
+@test
+def counts_on_every_tooltip():
+    c = client(BO, alt('P-m', 'Mia', extra='c.bank={items={[2589]=100}}')); t = tip(c, 2589); has(t, 'Bo Ironwood|r = 7 bags'); has(t, '7 bags, 100 bank'); has(t, 'All characters = 146')
+    lacks(tip(c, 1482), 'All characters'); lacks(tip(c, 6948), 'bags')
+    c('slash("search linen"); run(1)'); eq(c.get('enter(cell(2589))').count('Bo Ironwood'), 1); c('NS.db.settings.itemCounts=false'); lacks(tip(c, 2589), 'Bo Ironwood')
+
+@test
+def who_needs_this():
+    prof = 'c.professions={[197]={name="Tailoring",rank=150,max=225,primary=true,scanned=1,recipes={[2963]="Bolt"}}}; NS.db.recipes[2963]={name="Bolt",item=2996,skill=197,makes=1,reagents={[2589]=2}};'
+    c = client(alt('P-t', 'Tia', extra=prof), alt('P-p', 'Pam', cls='PRIEST', extra='c.gear={[5]="item:7002"}'), alt('P-w', 'War', cls='WARRIOR', extra='c.gear={[5]="item:7002"}'), alt('P-l', 'Low', cls='MAGE', level=10, extra='c.gear={}'))
+    why = lambda i: c.get('(function() local t={}; for _,n in ipairs(NS.Items.WhoNeeds(%d)) do t[#t+1]=NS.db.characters[n.guid].name..": "..n.why end return table.concat(t,"; ") end)()' % i)
+    eq(why(2589), 'Tia Ironwood: Tailoring: 1 recipe'); eq(why(7001), 'Pam Ironwood: item level 25, wearing 9'); eq(why(858), '')
+    c('openMailbox(); enter(grid(2589))'); eq(c.get('NS.Gathering.wanted["P-t"]'), 'Tailoring: 1 recipe'); c('local g=grid(2589); g.scripts.OnLeave(g)'); eq(c.get('NS.Gathering.wanted'), None)
+    c('grid(2589):Click("RightButton"); for t,f in pairs(MENU) do f() end; run(.3)'); eq(c.get('NS.Mail.target'), 'P-t'); eq(c.get('(NS.Mail.Letters())[1][1].n'), 20)
+
+@test
+def clean_sweep():
+    c = client(BO, alt('P-m', 'Mia', extra='c.bags.items={[2589]=90,[858]=3}')); eq(c.get('#NS.Items.Scattered()'), 1); eq(c.get('NS.Items.Scattered()[1].to'), 'P-m'); eq(c.get('NS.Items.Scattered()[1].total'), 129)
+    c('NS.UI.Open("inventory"); run(.5); button("Clean sweep"):Click(); run(.5)'); has(c.get('texts()'), 'Collect on |cfffff468Mia Ironwood'); c('button("Back"):Click(); run(.3)'); eq(c.get('NS.UI.view'), 'inventory'); c('HearthSideWindow:Hide()')
+    c('openMailbox(); NS.Mail.SetTarget("P-bo"); run(.2)'); c('NS.Mail.SetTarget("P-m"); run(.2); button("Clean sweep"):Click()'); eq(c.get('select(2,NS.Mail.Letters())'), 2)
+    c('NS.Mail.Fill(); run(2); NS.Mail.Send(); run(1)'); eq(c.get('#SENTMAIL[1].items'), 2); eq(c.get('SENTMAIL[1].to'), 'Mia Ironwood')
 
 @test
 def expiring_mail_warning():

@@ -3,6 +3,7 @@ local _, NS = ...
 local W, Gear, G = NS.W, NS.Gear, NS.Gathering
 local UI = { view = "alts", pages = {} }
 NS.UI = UI
+UI.PARENT = { sweep = "inventory" } -- pages reached from another one, and which
 local win, pages = nil, UI.pages
 local MAIN, CHARACTER = { "Alts", "Today", "Inventory", "To Craft", "Settings" }, { "Gear", "Bags", "Bank", "Crafts", "Progress" }
 local VIEWS, CHARACTER_VIEWS = { "alts", "today", "inventory", "tocraft", "settings" }, { "gear", "bags", "bank", "crafts", "progress" }
@@ -114,6 +115,7 @@ local function itemGrid(parent, tooltip)
   local g = W.Scroll(parent)
   local items = W.Pool(function()
     local b = W.ItemButton(g.child, 36)
+    b.listsOwners = tooltip ~= nil
     W.Tooltip(b, function(t, self) W.ShowItem(t, self.item); if tooltip then tooltip(t, self.item) end end)
     b:SetScript("OnClick", function(self) local _, link = C_Item.GetItemInfo(self.item); if link then HandleModifiedItemClick(link) end end)
     return b
@@ -165,7 +167,8 @@ function pages.inventory(p)
   UI.box:SetSize(190, 22); UI.box:SetPoint("LEFT", where, "RIGHT", 18, 0)
   UI.box:HookScript("OnTextChanged", function() NS.Schedule("search", 0.15, UI.Refresh) end)
   local inset = W.Inset(p); inset:SetPoint("TOPLEFT", 0, -28); inset:SetPoint("BOTTOMRIGHT", 0, 24)
-  local note = W.Text(p, "GameFontDisableSmall"); note:SetPoint("BOTTOMLEFT", 6, 7); note:SetPoint("RIGHT", -24, 0); note:SetWordWrap(false)
+  local note = W.Text(p, "GameFontDisableSmall"); note:SetPoint("BOTTOMLEFT", 6, 7); note:SetPoint("RIGHT", -140, 0); note:SetWordWrap(false)
+  local sweep = W.Button(p, "Clean sweep", 110, function() UI.Open("sweep") end); sweep:SetPoint("BOTTOMRIGHT", -22, 0)
   local empty = W.Text(inset, "GameFontDisable", "CENTER"); empty:SetPoint("CENTER"); empty:SetWidth(380)
   local function people() return UI.who and NS.db.characters[UI.who] and { UI.who } or NS.Characters(NS.Visible) end
   local function included(place) return not UI.where or UI.where == place end
@@ -332,6 +335,7 @@ function pages.settings(p)
   title("General", 14, y); y = y - 20
   check("Recipe lines on item tooltips", "recipeTooltip")
   check("To Craft lines on item tooltips", "craftTooltip")
+  check("Who has it, on item tooltips", "itemCounts")
   check("Open the Gathering at mailboxes", "mailPanel")
   check("Minimap button", "minimap", function() UI.PlaceMinimap() end)
   y = y - 8; title("The Gathering", 14, y); y = y - 20
@@ -410,7 +414,7 @@ local function build()
   local grip = CreateFrame("Button", nil, win, "PanelResizeButtonTemplate")
   grip:SetPoint("BOTTOMRIGHT", -4, 4); grip:SetFrameLevel(win:GetFrameLevel() + 520); grip:Init(win, WIDE, HIGH, 1100, 800)
   win.onResizeStopCallback = function() C_Timer.After(0, function() win:SavePlace() end); return true end
-  win.back = W.Button(win, "All characters", 120, function() UI.Open("alts") end); win.back:SetPoint("TOPRIGHT", -12, -30)
+  win.back = W.Button(win, "All characters", 120, function() UI.Open(UI.PARENT[UI.view] or "alts") end); win.back:SetPoint("TOPRIGHT", -12, -30)
   for i = 1, #MAIN do
     local t = CreateFrame("Button", "HearthSideWindowTab" .. i, win, "PanelTabButtonTemplate", i)
     t:SetText(MAIN[i])
@@ -434,7 +438,8 @@ function UI.Refresh()
   win:SetTitle(c and c.name or "HearthSide")
   if c then win:GetPortrait():SetTexCoord(0, 1, 0, 1); W.Portrait(win:GetPortrait(), c)
   else win:GetPortrait():SetTexCoord(0, 1, 0, 1); win:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Rune_01") end
-  win.back:SetShown(c ~= nil)
+  local parent = UI.PARENT[UI.view]
+  win.back:SetShown(c ~= nil or parent ~= nil); win.back:SetText(parent and "Back" or "All characters")
   made[UI.view].refresh()
 end
 function UI.Open(view, guid)
@@ -448,7 +453,7 @@ function UI.Open(view, guid)
   end
   for name, p in pairs(made) do p:SetShown(name == view) end
   local names, tab = guid and CHARACTER or MAIN, 1
-  for i, v in ipairs(guid and CHARACTER_VIEWS or VIEWS) do if v == view then tab = i end end
+  for i, v in ipairs(guid and CHARACTER_VIEWS or VIEWS) do if v == (UI.PARENT[view] or view) then tab = i end end
   for i = 1, #MAIN do win.Tabs[i]:SetText(names[i]); PanelTemplates_TabResize(win.Tabs[i], 0) end
   PanelTemplates_SetTab(win, tab)
   win:Show()

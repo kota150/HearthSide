@@ -78,6 +78,16 @@ function Mail.SelectCrafts()
   edited()
   say("Selected what " .. c.name .. " needs. Press Fill." .. (more and " Your bank has more." or ""))
 end
+-- Selects what belongs with the chosen character, so scattered materials end up in one place.
+function Mail.SelectSweep()
+  if Mail.busy or Mail.sending then return end
+  local c = Mail.target and NS.db.characters[Mail.target]
+  if not c then say("Click a character first."); return end
+  local picks = NS.Items.ToSweep(Mail.target)
+  if #picks == 0 then say("Nothing in your bags belongs with " .. c.name .. "."); return end
+  for _, p in ipairs(picks) do if not Mail.selected[p.stack.key] then Mail.selected[p.stack.key] = { key = p.stack.key, bag = p.stack.bag, slot = p.stack.slot, id = p.stack.id, n = p.n } end end
+  edited(); say("Selected what belongs with " .. c.name .. ". Press Fill.")
+end
 function Mail.SetTarget(guid)
   if Mail.busy then return end
   if guid and (guid == NS.guid or not NS.db.characters[guid] or not NS.SameGroup(NS.db.characters[guid], NS.me)) then return end

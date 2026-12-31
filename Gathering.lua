@@ -4,7 +4,7 @@ local _, NS = ...
 local W, Mail = NS.W, NS.Mail
 local G = { awake = {}, page = 1 }
 NS.Gathering = G
-local WIDTH, SCENE_H, DOCK_H, TOP, FOOT, MAIL_H = 560, 236, 228, 60, 30, 158
+local WIDTH, SCENE_H, DOCK_H, TOP, FOOT, MAIL_H = 560, 236, 228, 60, 30, 180
 local PER_PAGE = 6
 local win, host, scene, slots, folk, props, view = nil, nil, nil, {}, {}, {}, { height = 1.15, distance = 9, fov = 0.9 }
 -- The scene has two homes: the Alts tab, and a window of its own (which is also where mail is sent from).
@@ -232,11 +232,19 @@ local function tooltip(tip, self)
   if not self.guid then return end
   NS.CharacterTooltip(tip, self.guid)
   local you = self.guid == NS.guid
+  if G.wanted and G.wanted[self.guid] then tip:AddLine(G.wantedName .. ": " .. G.wanted[self.guid], 0.25, 1, 0.25) end
+  if mailing() and not you and #NS.Items.ToSweep(self.guid) > 0 then tip:AddLine("Clean sweep: some of what you have belongs with it", 1, 0.82, 0) end
   if mailing() and not you and #NS.Crafts.ToSend(self.guid) > 0 then tip:AddLine("You're carrying materials for its To Craft list", 1, 0.82, 0) end
   if not (mailing() and you) then tip:AddLine(mailing() and "Click to write to this character" or "Click for gear, bags and bank", 0.25, 1, 0.25) end
 end
-local SIGNS = { "mail", "ready", "bags", "asleep" }
-local ICONS = { ready = "Interface\\Icons\\Trade_BlackSmithing", mail = "Interface\\Icons\\INV_Letter_15", bags = "Interface\\Icons\\INV_Misc_Bag_08", asleep = "Interface\\Icons\\Spell_Nature_Sleep" }
+-- At the mailbox, pointing at an item puts a star over everyone who could use it.
+local function signsOf(c, guid)
+  local signs = NS.Signs(c, guid)
+  signs.wants = mailing() and G.wanted and G.wanted[guid] and true or nil
+  return signs
+end
+local SIGNS = { "wants", "mail", "ready", "bags", "asleep" }
+local ICONS = { wants = "Interface\\Icons\\Spell_ChargePositive", ready = "Interface\\Icons\\Trade_BlackSmithing", mail = "Interface\\Icons\\INV_Letter_15", bags = "Interface\\Icons\\INV_Misc_Bag_08", asleep = "Interface\\Icons\\Spell_Nature_Sleep" }
 local function signIcons(parent, size)
   local set = {}
   for _, k in ipairs(SIGNS) do
@@ -304,7 +312,7 @@ local function drawFolk(cast, first)
     local guid = cast[first + i]
     local c = guid and NS.db.characters[guid]
     if c then
-      local signs = NS.Signs(c, guid)
+      local signs = signsOf(c, guid)
       local s = folkPool(i)
       s.guid = guid
       s.name:SetText(label(c, guid)); s.tag:SetFrameLevel(host.crowd:GetFrameLevel() + 18)
@@ -362,7 +370,7 @@ local function drawScene(cast)
       s.ring:SetShown(mailing() and Mail.target == guid or false)
       s.name:SetText(label(c, guid))
       s.sub:SetText(c.itemLevel and "Item level " .. c.itemLevel or "Level " .. (c.level or "?"))
-      s.signs.Update(NS.Signs(c, guid), function(t, k, total) t:SetPoint("BOTTOM", s.name, "TOP", (k - (total + 1) / 2) * 20, 2) end)
+      s.signs.Update(signsOf(c, guid), function(t, k, total) t:SetPoint("BOTTOM", s.name, "TOP", (k - (total + 1) / 2) * 20, 2) end)
     end
   end
   slotPool.Hide(n)
@@ -380,7 +388,7 @@ local function drawList(cast)
     r.name:SetText(NS.Colored(c) .. (guid == NS.guid and " (you)" or ""))
     r.info:SetText("Level " .. (c.level or "?") .. (c.itemLevel and ", item level " .. c.itemLevel or ""))
     r.chosen:SetShown(mailing() and Mail.target == guid or false)
-    r.signs.Update(NS.Signs(c, guid), function(t, k) t:SetPoint("RIGHT", r, "RIGHT", -6 - (k - 1) * 20, 0) end)
+    r.signs.Update(signsOf(c, guid), function(t, k) t:SetPoint("RIGHT", r, "RIGHT", -6 - (k - 1) * 20, 0) end)
   end
   listPool.Hide(#cast)
   host.list.Fit(#cast * 24)
@@ -401,6 +409,30 @@ end
 
 -- The mailing controls ----------------------------------------------------------------------------------------------------------
 local mailBox
+-- Marks everyone who could use an item (nil for nobody).
+function G.Highlight(id)
+  local before = G.wanted
+  G.wanted = nil
+  for _, need in ipairs(id and NS.Items.WhoNeeds(id) or {}) do G.wanted = G.wanted or {}; G.wanted[need.guid] = need.why end
+  G.wantedName = G.wanted and NS.Items.Facts(id).name
+  if (before or G.wanted) and G.IsOpen() then G.Draw() end
+end
+-- Right-click an item: pick someone who could use it, which selects both.
+function G.SendMenu(owner, stack)
+  local needs = NS.Items.WhoNeeds(stack.id)
+  if #needs == 0 then return end
+  MenuUtil.CreateContextMenu(owner, function(_, root)
+    root:CreateTitle("Who could use this?")
+    for _, need in ipairs(needs) do
+      local c = NS.db.characters[need.guid]
+      root:CreateButton(NS.Colored(c) .. ": " .. need.why, function()
+        Mail.SetTarget(need.guid)
+        if not Mail.selected[stack.key] then Mail.Select(stack) end
+        NS.Changed()
+      end)
+    end
+  end)
+end
 local function buildMail()
   local m = CreateFrame("Frame", nil, win)
   m:SetPoint("TOPLEFT", 8, -TOP - SCENE_H - 6); m:SetPoint("TOPRIGHT", -8, -TOP - SCENE_H - 6); m:SetHeight(MAIL_H)
@@ -413,18 +445,25 @@ local function buildMail()
     local b = W.ItemButton(m.grid.child, 32)
     b.gold = b:CreateTexture(nil, "OVERLAY", nil, 6); b.gold:SetTexture("Interface\\Buttons\\CheckButtonHilight"); b.gold:SetBlendMode("ADD"); b.gold:SetAllPoints()
     b.part = W.Text(b, "NumberFontNormal", "LEFT"); b.part:SetPoint("TOPLEFT", 3, -3); b.part:SetTextColor(1, 0.82, 0)
-    b:SetScript("OnClick", function(self)
+    b:SetScript("OnClick", function(self, button)
       local s = self.stack
-      if IsModifiedClick("SPLITSTACK") and s.count > 1 then
+      if button == "RightButton" then G.SendMenu(self, s)
+      elseif IsModifiedClick("SPLITSTACK") and s.count > 1 then
         StackSplitFrame:OpenStackSplitFrame(s.count, self, "BOTTOMLEFT", "TOPLEFT")
       else NS.Sound("IG_ABILITY_ICON_DROP"); Mail.Toggle(s) end
     end)
     b.SplitStack = function(self, n) Mail.Select(self.stack, n) end
-    W.Tooltip(b, function(tip, self) tip:SetBagItem(self.stack.bag, self.stack.slot) end)
+    W.Tooltip(b, function(tip, self)
+      tip:SetBagItem(self.stack.bag, self.stack.slot)
+      G.Highlight(self.stack.id)
+      if G.wanted then tip:AddLine("Right-click to send it to someone who could use it", 0.25, 1, 0.25) end
+    end)
+    b:HookScript("OnLeave", function() G.Highlight(nil) end)
     return b
   end)
-  m.crafts = W.Button(m, "Select To Craft items", 160, function() NS.Sound("IG_ABILITY_ICON_DROP"); Mail.SelectCrafts() end)
-  m.crafts:SetPoint("BOTTOMRIGHT", m, "BOTTOMLEFT", 322, 1)
+  m.crafts = W.Button(m, "To Craft items", 112, function() NS.Sound("IG_ABILITY_ICON_DROP"); Mail.SelectCrafts() end)
+  m.crafts:SetPoint("TOPLEFT", 0, -137)
+  m.sweep = W.Button(m, "Clean sweep", 100, function() NS.Sound("IG_ABILITY_ICON_DROP"); Mail.SelectSweep() end); m.sweep:SetPoint("LEFT", m.crafts, "RIGHT", 5, 0)
   local paper = CreateFrame("Frame", nil, m); paper:SetPoint("TOPLEFT", 332, -6); paper:SetPoint("RIGHT", 0, 0); paper:SetHeight(74)
   local bg = paper:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetAtlas("QuestBG-Parchment")
   m.to = W.Text(paper, "GameFontBlack"); m.to:SetPoint("TOPLEFT", 12, -12); m.to:SetPoint("RIGHT", -8, 0); m.to:SetWordWrap(false)
@@ -459,7 +498,9 @@ local function drawMail()
   m.count:SetText(#letters > 0 and ("Letter 1 of %d"):format(#letters) or "")
   m.postage:SetText(total > 0 and NS.Plural(total, "item") .. ", postage " .. W.Money(Mail.Postage(total)) or "No items selected")
   m.fill:SetEnabled(not Mail.busy and to ~= nil and total > 0)
-  m.crafts:SetShown(#NS.db.craft > 0); m.crafts:SetEnabled(not Mail.busy and not Mail.sending)
+  local free = not Mail.busy and not Mail.sending
+  m.crafts:SetEnabled(free)
+  m.sweep:SetEnabled(free)
   m.send:SetEnabled(not Mail.busy and Mail.filled ~= nil and not Mail.sending)
   m.status:SetText(Mail.status)
 end

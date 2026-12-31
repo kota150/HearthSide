@@ -179,6 +179,7 @@ function SetItemButtonDesaturated(b, v) assert(type(v) == "boolean" or v == nil)
 function DD:SetupMenu(fn) self.menu = fn end
 
 function TT:SetOwner(o) assert(o); self.owner, self.lines = o, {} end
+function TT:GetOwner() return self.owner end
 function TT:IsOwned(o) return self.owner == o end
 function TT:AddLine(t) assert(type(t) == "string"); self.lines[#self.lines + 1] = t end
 function TT:AddDoubleLine(a, b) assert(a and b); self.lines[#self.lines + 1] = a .. " = " .. b end
@@ -295,14 +296,15 @@ ITEM_MIN_SKILL, ITEM_CONJURED, ITEM_BIND_QUEST, ITEM_SOULBOUND, CANCEL = "Requir
 HEADSLOT, NECKSLOT, SHOULDERSLOT, BACKSLOT = "Head", "Neck", "Shoulders", "Back"
 -- id = { name, quality, icon, class, note in the tooltip }
 ITEMS = {
-  [2589] = { "Linen Cloth", 1, "INV_Fabric_Linen_01" }, [2592] = { "Wool Cloth", 1, "INV_Fabric_Wool_01" }, [2770] = { "Copper Ore", 1, "INV_Ore_Copper_01" }, [858] = { "Lesser Healing Potion", 1, "INV_Potion_50" },
+  [2589] = { "Linen Cloth", 1, "INV_Fabric_Linen_01" }, [2592] = { "Wool Cloth", 1, "INV_Fabric_Wool_01" }, [2770] = { "Copper Ore", 1, "INV_Ore_Copper_01" }, [858] = { "Lesser Healing Potion", 1, "INV_Potion_50", 0 },
   [2840] = { "Copper Bar", 1, "INV_Ingot_02" }, [6948] = { "Hearthstone", 1, "INV_Misc_Rune_01", 15, "Soulbound" }, [5350] = { "Conjured Water", 1, "INV_Drink_06", 0, "Conjured Item" }, [12] = { "Quest Thing", 1, "INV_Misc_Note_01", 12, "Quest Item" },
   [2092] = { "Worn Dagger", 1, "INV_Weapon_ShortBlade_05" }, [935] = { "Night Watch Shortsword", 2, "INV_Sword_04" }, [1482] = { "Shadowfang", 3, "INV_Sword_13" }, [765] = { "Silverleaf", 1, "INV_Misc_Herb_10" }, [2450] = { "Briarthorn", 1, "INV_Misc_Root_01" },
   [1206] = { "Moss Agate", 2, "INV_Misc_Gem_Emerald_02" }, [2598] = { "Pattern: Red Linen Robe", 2, "INV_Scroll_03", 9 }, [99999] = { "Pattern: Strange New Hat", 2, "INV_Scroll_03", 9 }, [8953] = { "Book of Class Things", 1, "INV_Misc_Book_09", 9 },
 }
+ITEMS[7001] = { "Fine Robe", 2, "INV_Chest_Cloth_12", 4, where = "INVTYPE_CHEST", sub = 1, level = 25, needs = 18, stack = 1 }; ITEMS[7002] = { "Old Robe", 1, "INV_Chest_Cloth_12", 4, where = "INVTYPE_CHEST", sub = 1, level = 9, stack = 1 }
 C_Item = {}
 function C_Item.GetItemInfoInstant(l) local id = tonumber(l) or tonumber(tostring(l):match("item:(%d+)")); local i = ITEMS[id]; if not i then return end return id, "", "", "", "Interface\\Icons\\" .. i[3], i[4] or 7, 0 end
-function C_Item.GetItemInfo(l) local id = tonumber(l) or tonumber(tostring(l):match("item:(%d+)")); local i = ITEMS[id]; if not i or UNLOADED[id] then return end return i[1], "|Hitem:" .. id .. "|h[" .. i[1] .. "]|h", i[2] end
+function C_Item.GetItemInfo(l) local id = tonumber(l) or tonumber(tostring(l):match("item:(%d+)")); local i = ITEMS[id]; if not i or UNLOADED[id] then return end return i[1], "|Hitem:" .. id .. "|h[" .. i[1] .. "]|h", i[2], i.level or 10, i.needs or 0, "", "", i.stack or 20, i.where or "", 0, 0, i[4] or 7, i.sub or 0, i.bind or 0 end
 function C_Item.RequestLoadItemDataByID(id) REQUESTED[id] = true end
 C_TooltipInfo = { GetBagItem = function(bag, slot) local s = BAGS[bag][slot]; local i = s and ITEMS[s.id]; if i then return { lines = { { leftText = i[1] }, { leftText = i[5] } } } end end }
 TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) local old = POSTCALL; POSTCALL = old and function(...) old(...); fn(...) end or fn end }

@@ -38,6 +38,7 @@ end
 local function row(parent, height, icon)
   local r = CreateFrame("Button", nil, parent); r:SetHeight(height)
   r:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+  r.listsOwners = true
   r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(icon, icon); r.icon:SetPoint("LEFT", 4, 0); r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
   return r
 end

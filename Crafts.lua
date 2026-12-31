@@ -152,6 +152,8 @@ function Crafts.Lacks(guid)
   for id, n in pairs(cache.wants[guid] or {}) do if n > (own[id] or 0) then lacks[id] = n - (own[id] or 0) end end
   return lacks
 end
+-- What a character has to be holding for its part of the list: item -> how many.
+function Crafts.Wants(guid) Crafts.Plan(); return cache.wants[guid] or {} end
 -- The part of that you're carrying: { stack, n } for each stack to put in the mail. What you need for crafts of your own
 -- stays with you. Second result: true if your bank has more of it.
 function Crafts.ToSend(guid)

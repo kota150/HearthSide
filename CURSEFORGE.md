@@ -35,7 +35,7 @@ Level up your characters and they move from the campfire to an inn, then to a ci
 At a mailbox, click a character, click some items, then press **Fill** and **Send**. HearthSide splits stacks for you and spreads big piles over several letters. Nothing goes out until you press Send.
 
 ## To Craft
-Farm on your main for the things your alts can make. Pick what you want crafted and HearthSide adds up the materials: what to farm, what to buy from a vendor, what to make first, and what you already have on any character. Keep the farming list on screen while you're out, then use **Select To Craft items** at a mailbox to pick out what that crafter needs.
+Farm on your main for the things your alts can make. Pick what you want crafted and HearthSide adds up the materials: what to farm, what to buy from a vendor, what to make first, and what you already have on any character. Keep the farming list on screen while you're out, then use **To Craft items** at a mailbox to pick out what that crafter needs.
 
 ![The To Craft tab](https://raw.githubusercontent.com/kota150/HearthSide/main/docs/screenshots/to-craft.png)
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0] - 2027-01-02
+
+- **Who has it, on every item tooltip**: how many each of your characters has in bags, bank and mail. Turn it off in Settings.
+- **Who needs this?** At a mailbox, point at an item and a sign appears over everyone who could use it: for a profession, for the To Craft list, a recipe they can learn, or gear with a higher item level than what they're wearing. Right-click the item to send it to one of them.
+- **Clean sweep**: a page on the Inventory tab lists materials scattered over several characters and where to collect them. At a mailbox, the Clean sweep button selects what belongs with the character you clicked.
+- The mailing buttons have a row of their own.
+
 ## [0.4.0] - 2027-01-01
 
 - New **Today** tab: which of your characters needs you most, and why. Expiring mail, ready cooldowns, to-do notes, full bags, raids that have reset and rested XP, all in one list. Also `/hs today`.

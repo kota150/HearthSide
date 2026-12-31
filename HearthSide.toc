@@ -20,9 +20,11 @@ Gear.lua
 Tooltip.lua
 Mail.lua
 Crafts.lua
+Items.lua
 Widgets.lua
 Figures.lua
 Gathering.lua
 UI.lua
 CraftUI.lua
 Today.lua
+ItemUI.lua

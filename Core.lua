@@ -58,7 +58,7 @@ end)
 
 -- Saved data ---------------------------------------------------------------------------------------------------------
 local DEFAULTS = {
-  recipeTooltip = true, mailPanel = true, style = "figures", altsScene = true, animate = true, savedGear = false,
+  recipeTooltip = true, itemCounts = true, mailPanel = true, style = "figures", altsScene = true, animate = true, savedGear = false,
   craftTooltip = true, breakDown = true, farmList = false,
   minimap = true, minimapAngle = 215, scale = 1, spot = "auto",
 }

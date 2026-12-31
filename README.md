@@ -12,7 +12,7 @@ An addon only sees the character you're playing, so **log in to each character o
 Click the minimap button, or type `/hs`.
 
 - **Alts**: level, item level, professions, gold and how old the bank information is. Click a character for its gear, bags, bank and crafts. Right-click to hide or forget it.
-- **Inventory**: everything everyone has. Search by name, pick a character, or look only in bags or banks. Hover an item to see who has it.
+- **Inventory**: everything everyone has. Search by name, pick a character, or look only in bags or banks. Item tooltips everywhere say who has how many.
 - **Gear**: what a character is wearing, around a big picture of it. Empty slots are outlined in red.
 - **To-do notes**: write one on a character's page and it appears when you log in to that character, until you tick it off.
 - **Expiring mail**: a warning at login when another character's mail has less than three days left.
@@ -55,6 +55,12 @@ At a mailbox the Gathering opens beside the mail window (or click the **Alts** t
 
 Nothing is sent until you press Send. Only characters of the same faction and ruleset are offered, because the others can't get your mail.
 
+**Who needs this?** Point at an item in the grid and a sign appears over everyone who could use it: a crafter with recipes for it, someone who can learn it, or someone wearing gear with a lower item level. Right-click the item to pick one of them. It's a hint, not advice: item level doesn't know about stats.
+
+**Clean sweep** gathers scattered materials. The page behind the button on the Inventory tab shows what's spread over several characters and who should collect it: whoever crafts with it, or whoever has the most. At a mailbox, click a character and press **Clean sweep** to select what belongs with it.
+
+<img src="docs/screenshots/sweep.png" width="600" alt="The Clean sweep page: scattered materials and who should collect them">
+
 ## To Craft: farm on one character for another
 <img src="docs/screenshots/to-craft.png" width="600" alt="The To Craft tab: what to make on the left, and the materials to buy, make and farm on the right">
 
@@ -64,7 +70,7 @@ Nothing is sent until you press Send. Only characters of the same faction and ru
 
 Tick **Show the farming list on screen** to keep the farming part in view while you're out. Hovering an item also says if it's on the list and how many you have. Crafting something takes it off the list.
 
-At a mailbox, click the crafter and press **Select To Craft items**: it picks out everything in your bags that character needs, splitting stacks to the right amount and keeping back what you need for your own crafts. Then Fill and Send as usual.
+At a mailbox, click the crafter and press **To Craft items**: it picks out everything in your bags that character needs, splitting stacks to the right amount and keeping back what you need for your own crafts. Then Fill and Send as usual.
 
 **Break down into raw materials** turns "30 Bolts of Linen" into "60 Linen Cloth" when one of your characters can make the bolts. Only characters who can mail each other are counted together.
 
