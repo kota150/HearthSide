@@ -97,7 +97,7 @@ function pages.crafts(p)
 end
 
 -- Everything you want made, and what it takes ---------------------------------------------------------------------------------------
-local STATUS = { ready = GREEN .. "Ready to craft|r", mail = "Mail the materials over", parts = "Make the parts first", missing = GOLD .. "Needs materials|r" }
+local STATUS = { ready = GREEN .. "Ready to craft|r", mail = "Mail materials", parts = "Make parts first", missing = GOLD .. "Needs materials|r" }
 local GROUPS = { { "farm", "Farm" }, { "buy", "Buy from a vendor" }, { "make", "Make first" }, { "ready", "Have enough" } }
 function pages.tocraft(p)
   local function head(text, x) local t = W.Text(p, "GameFontNormal"); t:SetPoint("TOPLEFT", x, 2); t:SetText(text) end
@@ -114,7 +114,7 @@ function pages.tocraft(p)
   local rows = W.Pool(function()
     local r = row(list.child, 38, 30)
     r.name = W.Text(r, "GameFontHighlight"); r.name:SetPoint("TOPLEFT", 42, -5); r.name:SetWidth(176); r.name:SetWordWrap(false)
-    r.info = W.Text(r, "GameFontHighlightSmall"); r.info:SetPoint("TOPLEFT", 42, -21); r.info:SetWidth(186); r.info:SetWordWrap(false)
+    r.info = W.Text(r, "GameFontHighlightSmall"); r.info:SetPoint("TOPLEFT", 42, -21); r.info:SetWidth(194); r.info:SetWordWrap(false)
     local function change(by) return function() local e = r.entry; Crafts.Add(e.guid, e.recipe, IsShiftKeyDown() and by * 5 or by) end end
     r.more = W.Button(r, "+", 24, change(1)); r.more:SetPoint("RIGHT", -4, 0)
     r.n = W.Text(r, "GameFontHighlight", "CENTER"); r.n:SetWidth(30); r.n:SetPoint("RIGHT", r.more, "LEFT", 0, 0)
@@ -141,7 +141,7 @@ function pages.tocraft(p)
       local r, recipe, c = rows(i), NS.db.recipes[e.recipe], NS.db.characters[e.guid]
       r.entry = e; r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -(i - 1) * 40); r:SetPoint("RIGHT")
       r.icon:SetTexture(recipeIcon(recipe)); r.name:SetText(recipe.name or "?"); r.n:SetText(e.n)
-      r.info:SetText(NS.Colored(c, NS.FirstName(c)) .. ": " .. STATUS[status[e]])
+      r.info:SetText(NS.Colored(c) .. ": " .. STATUS[status[e]])
     end
     rows.Hide(#plan); list.Fit(#plan * 40)
     empty:SetShown(#plan == 0)

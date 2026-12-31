@@ -241,7 +241,7 @@ def painted_characters():
     eq(c.get('math.floor(3*math.min(fig("P-m").whole.coord[1],fig("P-m").whole.coord[2])+.02)'), 1); eq(c.get('math.floor(3*fig("P-w").whole.coord[3]+.02)'), 2)  # the mage and the warlock's squares
     c('L,R=0,0; for i=1,1200 do step(1/20); local f=fig("P-m"); if f.whole.coord[1]>f.whole.coord[2] then L=L+1 else R=R+1 end; assert((f.whole.coord[1]>f.whole.coord[2])==f.flip) end')
     assert c.get('L') > 0 and c.get('R') > 0
-    c('n=#frames; NS.db.characters["P-m"].race="Orc"; NS.Changed(); run(.5)'); eq(c.get('fig("P-m").whole.shown'), False); eq(c.get('fig("P-m").hat.shown'), True)
+    c('n=#frames; NS.db.characters["P-m"].race="Skyborne"; NS.Changed(); run(.5)'); eq(c.get('fig("P-m").whole.shown'), False); eq(c.get('fig("P-m").hat.shown'), True)
 
 @test
 def the_gear_page_uses_the_artwork():
@@ -253,6 +253,19 @@ def the_gear_page_uses_the_artwork():
     c('local old=C_Item.GetItemInfoInstant; C_Item.GetItemInfoInstant=function(i) local a,b,d,_,e=old(i); return a,b,d,"INVTYPE_2HWEAPON",e end'); eq(c.get('off()'), c.get('GAPS') - 1)
     c('NS.UI.Open("gear","P-bo"); run(.5)'); assert c.get('big()')
     c('NS.db.settings.style="models"; NS.Changed(); run(.5)'); eq(c.get('big()'), None)
+
+@test
+def item_level_waits_for_the_game():
+    c = client(); lv = c.get('NS.me.itemLevel'); assert lv > 0
+    c('ILVL=0; fire("PLAYER_EQUIPMENT_CHANGED",1); run(1)'); eq(c.get('NS.me.itemLevel'), lv)  # not ready: keep the old one
+    c('ILVL=28; run(3)'); eq(c.get('NS.me.itemLevel'), 28)  # asked again by itself
+    c('ILVL=0; fire("PLAYER_EQUIPMENT_CHANGED",1); run(30); n=0; local old=GetAverageItemLevel; GetAverageItemLevel=function() n=n+1; return old() end; run(30)'); eq(c.get('n'), 0)  # and doesn't ask forever
+    c(BO); c('NS.db.characters["P-bo"].itemLevel=0'); c.reload(); eq(c.get('NS.db.characters["P-bo"].itemLevel'), None); c('slash(""); run(.5)')
+
+@test
+def full_names_when_first_names_match():
+    c = client(alt('P-1', 'Kota', 'Arkbinky'), alt('P-2', 'Kota', 'Wildheart')); c('NS.db.recipes[7418]=NS.db.recipes[7418] or {name="Enchant Bracer",reagents={},made=0}; NS.Crafts.Add("P-1",7418,1); NS.Crafts.Add("P-2",7418,1); NS.UI.Open("tocraft"); run(.5)')
+    t = c.get('texts()'); has(t, 'Kota Arkbinky'); has(t, 'Kota Wildheart')
 
 @test
 def three_looks():
@@ -293,10 +306,10 @@ def farm_on_the_main_for_the_alt():
     c.reload(MAIN); c(CAST); g = groups(c)  # 7 robes = 21 bolts = 42 cloth; Anna has 32 and Max 5
     eq(g['farm'], {2589: (37, 42, 5, 0)}); eq(g['make'], {2996: (0, 21, 0, 21)}); eq(sorted(g['buy']), [2320, 2604])
     has(tip(c, 2589), 'To craft: Red Linen Robe = 37 / 42'); lacks(tip(c, 858), 'To craft')
-    c('slash("craft"); run(.5)'); t = c.get('texts()'); has(t, '37 / 42'); has(t, 'Anna|r: |cffffd100Needs materials'); has(t, 'Buy from a vendor')
+    c('slash("craft"); run(.5)'); t = c.get('texts()'); has(t, '37 / 42'); has(t, 'Anna Ironwood|r: |cffffd100Needs materials'); has(t, 'Buy from a vendor')
     c('NS.db.settings.farmList=true; NS.Changed(); run(.5)'); eq(c.get('HearthSideFarmList.shown'), True)
     c('BAGS[0][1].n=10; fire("BAG_UPDATE_DELAYED"); run(1)'); eq(c.get('HearthSideFarmList.shown'), False); has(tip(c, 2589), 'enough')
-    c('BAGS[0][2]={id=2320,n=20}; BAGS[0][3]={id=2604,n=20}; fire("BAG_UPDATE_DELAYED"); run(1)'); has(c.get('texts()'), 'Make the parts first')
+    c('BAGS[0][2]={id=2320,n=20}; BAGS[0][3]={id=2604,n=20}; fire("BAG_UPDATE_DELAYED"); run(1)'); has(c.get('texts()'), 'Make parts first')
     c('NS.db.settings.breakDown=false; NS.Changed(); run(.5)'); eq(groups(c)['farm'], {2996: (0, 21, 21, 0)})
 
 def picked(c): return sorted((s.id, s.n) for s in c.get('NS.Mail.selected').values())
@@ -310,7 +323,7 @@ def mailbox_button_selects_crafts():
     c('slotFor("%s"):Click(); grid(858):Click(); for i=1,2 do button("Select To Craft items"):Click() end' % anna)
     eq(picked(c), [(858, 2), (2320, 6), (2589, 6), (2589, 8)])  # she has 4 of 18: a whole stack of 8, and 6 split off
     c('button("3. Fill"):Click(); run(4); button("4. Send"):Click(); run(2)'); eq(c.get('#SENTMAIL[1].items'), 4)
-    c('run(1); button("Select To Craft items"):Click()'); eq(picked(c), []); has(c.get('NS.Mail.status'), "Nothing in your bags is needed for Anna's crafts")
+    c('run(1); button("Select To Craft items"):Click()'); eq(picked(c), []); has(c.get('NS.Mail.status'), "Nothing in your bags is needed for Anna Ironwood's crafts")
     lacks(c.get('enter(slotFor("%s"))' % anna), 'carrying materials')
 
 @test

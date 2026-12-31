@@ -484,7 +484,7 @@ function UI.ShowNotices()
     end)
     notice.mail = W.Text(notice, "GameFontHighlight"); notice.mail:SetWidth(310)
   end
-  notice:SetTitle(#mine > 0 and "To do on " .. NS.FirstName(NS.me) or "Mail is about to expire")
+  notice:SetTitle(#mine > 0 and "To do on " .. NS.me.name or "Mail is about to expire")
   local y = -64
   for i, text in ipairs(mine) do
     local r = notice.rows(i); r:ClearAllPoints(); r:SetPoint("TOPLEFT", 14, y); r.label:SetText(text); r:SetChecked(false)

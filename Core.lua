@@ -70,6 +70,7 @@ local function initDB()
   db.recipes, db.craft = db.recipes or {}, db.craft or {}
   if db.settings.scene == false then db.settings.style = "list" end -- from before there were three to choose from
   db.settings.scene = nil
+  for _, c in pairs(db.characters or {}) do if c.itemLevel == 0 then c.itemLevel = nil end end -- 0.2.0 could save a 0 at login
   for k, v in pairs(DEFAULTS) do if db.settings[k] == nil then db.settings[k] = v end end
   NS.db = db
 end
@@ -107,7 +108,6 @@ local function identify()
   c.seen = NS.Now()
   NS.guid, NS.me = guid, c
 end
-function NS.FirstName(c) return (c.name:match("^(%S+)")) end
 -- Mail only works between characters with the same group.
 function NS.Group(c) return (c.ruleset or "?") .. "|" .. (c.realm or "") .. "|" .. (c.faction or "?") end
 function NS.GroupLabel(c) return (c.faction or "?") .. ", " .. (c.ruleset or "?") .. (c.realm and " (" .. c.realm .. ")" or "") end

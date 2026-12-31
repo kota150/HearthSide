@@ -67,7 +67,7 @@ function Mail.SelectCrafts()
   if not c then say("Click a character first."); return end
   local picks, more = NS.Crafts.ToSend(Mail.target)
   if #picks == 0 then
-    say(more and "What " .. NS.FirstName(c) .. " needs is in your bank." or "Nothing in your bags is needed for " .. NS.FirstName(c) .. "'s crafts.")
+    say(more and "What " .. c.name .. " needs is in your bank." or "Nothing in your bags is needed for " .. c.name .. "'s crafts.")
     return
   end
   -- Start those items over, so pressing it twice changes nothing. Anything else you selected stays.
@@ -76,7 +76,7 @@ function Mail.SelectCrafts()
   for key, s in pairs(Mail.selected) do if ours[s.id] then Mail.selected[key] = nil end end
   for _, p in ipairs(picks) do Mail.selected[p.stack.key] = { key = p.stack.key, bag = p.stack.bag, slot = p.stack.slot, id = p.stack.id, n = p.n } end
   edited()
-  say("Selected what " .. NS.FirstName(c) .. " needs. Press Fill." .. (more and " Your bank has more." or ""))
+  say("Selected what " .. c.name .. " needs. Press Fill." .. (more and " Your bank has more." or ""))
 end
 function Mail.SetTarget(guid)
   if Mail.busy then return end

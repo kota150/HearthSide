@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- New painted artwork for orcs, trolls, tauren, undead and female night elves. Only skyborne still have the simpler drawings.
+- Full names on the To Craft tab, in mailbox messages and on login notes, for families who share a first name.
+- A character's item level is no longer saved as 0 when the game isn't ready with it at login.
+
 ## [0.2.0] - 2026-12-31
 
 - New painted artwork for every class of gnome, human and dwarf, and for male night elves.

@@ -31,9 +31,11 @@ function Gear.Scan()
   equipped = Safe(equipped)
   if equipped then
     local least = C_PaperDollInfo and C_PaperDollInfo.GetMinItemLevel and Safe(C_PaperDollInfo.GetMinItemLevel())
-    c.itemLevel = math.floor(math.max(least or 0, equipped))
+    local level = math.floor(math.max(least or 0, equipped))
+    -- Just after logging in the game can say 0 while you're fully dressed. Keep what we knew and ask again.
+    if level > 0 then c.itemLevel = level elseif next(gear) then waiting = true end
   end
-  -- Just after logging in the game may know an item's number but not its full link yet.
+  -- It may also know an item's number but not its full link yet.
   if waiting and (Gear.tries or 0) < 5 then Gear.tries = (Gear.tries or 0) + 1; NS.Schedule("gear", 2, Gear.Scan) end
   NS.Changed()
 end

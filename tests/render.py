@@ -201,7 +201,7 @@ c('NS.db.settings.spot="campfire"; NS.Changed(); run(5)'); shot(c, [GA], 'campfi
 c('NS.db.settings.style="list"; openMailbox()'); shot(c, ['MailFrame', GA], 'list')
 c('closeMailbox(); NS.db.settings.style="figures"'); c('NS.me.todo={"Train at level 42","Sell the ore"}; NS.UI.ShowNotices()'); shot(c, ['HearthSideNotes'], 'notes')
 if ONLY in ('', 'painted'):  # everyone who has a painted sheet, moving about
-    WHO = (('MAGE', 'Gnome', 2), ('WARRIOR', 'Human', 3), ('DRUID', 'NightElf', 2), ('HUNTER', 'Dwarf', 3), ('SHAMAN', 'NightElf', 2), ('MAGE', 'Human', 2), ('WARLOCK', 'Gnome', 3), ('PRIEST', 'Human', 3), ('PALADIN', 'Dwarf', 2))
+    WHO = (('MAGE', 'Orc', 2), ('WARRIOR', 'Tauren', 3), ('DRUID', 'NightElf', 3), ('HUNTER', 'Troll', 3), ('SHAMAN', 'Tauren', 2), ('ROGUE', 'Scourge', 2), ('WARLOCK', 'Orc', 3), ('PRIEST', 'Scourge', 3), ('PALADIN', 'Troll', 2))
     ALTS = [alt('G%d' % i, '%s %s' % (r, k.title()), k, r, x, 50 - i, 'c.rested.percent=%d;' % (100 if k == 'DRUID' else 5) + ('c.mailbox={letters={NS.Now()+86400*2}};' if i % 2 else '')) for i, (k, r, x) in enumerate(WHO)]
     c = client(); c('slash(""); run(.5)')
     c('NS.UI.Open("gear","G1"); run(1)'); shot(c, [W], 'painted-gear'); c('NS.UI.Open("alts"); run(.5)')

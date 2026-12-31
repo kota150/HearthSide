@@ -7,6 +7,15 @@ NS.FigureSheets = {
   Gnome2 = { "GnomeMale", 0.834 },
   Human3 = { "HumanFemale", 0.908 },
   Human2 = { "HumanMale", 0.918 },
+  NightElf3 = { "NightElfFemale", 0.836 },
   NightElf2 = { "NightElfMale", 0.778 },
+  Orc3 = { "OrcFemale", 0.833 },
+  Orc2 = { "OrcMale", 0.847 },
+  Tauren3 = { "TaurenFemale", 0.805 },
+  Tauren2 = { "TaurenMale", 0.786 },
+  Troll3 = { "TrollFemale", 0.881 },
+  Troll2 = { "TrollMale", 0.890 },
+  Scourge3 = { "ScourgeFemale", 0.835 },
+  Scourge2 = { "ScourgeMale", 0.911 },
 }
 NS.FigureOrder = { WARRIOR = 0, MAGE = 1, ROGUE = 2, DRUID = 3, HUNTER = 4, SHAMAN = 5, PRIEST = 6, WARLOCK = 7, PALADIN = 8 }
