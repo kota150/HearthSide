@@ -102,6 +102,9 @@ class Painter:
         if o.tint: im = Image.merge('RGBA', [ch.point(lambda v, k=k: int(v * k)) for ch, k in zip(im.split(), [o.tint[1], o.tint[2], o.tint[3], 1])])
         if o.round:
             m = Image.new('L', im.size); ImageDraw.Draw(m).ellipse((0, 0) + im.size, fill=255); im = im.copy(); im.putalpha(m)
+        if o.lean and abs(o.lean) > .2:  # the top corners pushed sideways
+            pad = int(abs(o.lean)) + 1; w, h = int(b[2] - b[0]), int(b[3] - b[1]); im = im.resize((w, h), Image.LANCZOS); wide = Image.new('RGBA', (w + 2 * pad, h)); wide.paste(im, (pad, 0))
+            im = wide.transform(wide.size, Image.AFFINE, (1, o.lean / h, -o.lean, 0, 1, 0), Image.BICUBIC); b = (b[0] - pad, b[1], b[0] - pad + im.width, b[3])
         self.paste(im, b, clip, alpha, add='CheckButtonHilight' in str(o.texture))
     def tile(self, name, b, clip=None, shade=1):
         im = picture(name); w, h = int(b[2] - b[0]), int(b[3] - b[1])
@@ -197,3 +200,7 @@ c('closeMailbox(); NS.db.settings.spot="inn"; slash("camp"); slash("camp"); NS.C
 c('NS.db.settings.spot="campfire"; NS.Changed(); run(5)'); shot(c, [GA], 'campfire')
 c('NS.db.settings.style="list"; openMailbox()'); shot(c, ['MailFrame', GA], 'list')
 c('closeMailbox(); NS.db.settings.style="figures"'); c('NS.me.todo={"Train at level 42","Sell the ore"}; NS.UI.ShowNotices()'); shot(c, ['HearthSideNotes'], 'notes')
+if ONLY in ('', 'painted'):  # everyone who has a painted sheet, moving about
+    ALTS = [alt('G%d' % i, 'Gnome %s' % k.title(), k, 'Gnome', 2, 50 - i, 'c.rested.percent=%d;' % (100 if k == 'DRUID' else 5)) for i, k in enumerate(('MAGE', 'WARRIOR', 'DRUID', 'HUNTER', 'SHAMAN', 'ROGUE', 'WARLOCK', 'PRIEST', 'PALADIN'))]
+    c = client(); c('slash(""); run(.5)')
+    for i in range(4): shot(c, [W], 'painted%d' % i); c('run(1.3)' if i != 2 else 'NS.Gathering.host.next:Click(); run(1)')

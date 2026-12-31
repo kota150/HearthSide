@@ -9,6 +9,7 @@ manual-changelog:
 ignore:
   - docs
   - "*.pdf"
+  - "*.png"
   - CURSEFORGE.md
   - README.md
   - .github

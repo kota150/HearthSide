@@ -221,6 +221,17 @@ def little_people_sleep_wave_and_take_mail():
     c('slotFor("P-bo"):Click(); grid(858):Click(); NS.Mail.Fill(); run(2); NS.Mail.Send(); run(.5)'); eq(c.get('fig("P-bo").joy > 1'), True); eq(c.get('slotFor("P-bo").signs.mail.shown'), True)
 
 @test
+def painted_characters():
+    c = client(alt('P-m', 'Pip', cls='MAGE'), alt('P-w', 'Bim', cls='WARLOCK', extra='c.rested.percent=100'), alt('P-f', 'Fay', cls='MAGE', extra='c.sex=3'), BO); c(FOLK + 'slash(""); run(.5)')
+    for g in ('P-m', 'P-w'):
+        eq(c.get('fig("%s").whole.shown' % g), True); has(c.get('fig("%s").whole.texture' % g), 'GnomeMale'); eq(c.get('fig("%s").hat.shown' % g), False); eq(c.get('fig("%s").eyes.shown' % g), False)
+    eq(c.get('fig("P-f").whole.shown'), False); eq(c.get('fig("P-f").hat.shown'), True)  # no sheet for her yet
+    eq(c.get('math.floor(3*math.min(fig("P-m").whole.coord[1],fig("P-m").whole.coord[2])+.02)'), 1); eq(c.get('math.floor(3*fig("P-w").whole.coord[3]+.02)'), 2)  # the mage and the warlock's squares
+    c('L,R=0,0; for i=1,1200 do step(1/20); local f=fig("P-m"); if f.whole.coord[1]>f.whole.coord[2] then L=L+1 else R=R+1 end; assert((f.whole.coord[1]>f.whole.coord[2])==f.flip) end')
+    assert c.get('L') > 0 and c.get('R') > 0
+    c('n=#frames; NS.db.characters["P-m"].race="Orc"; NS.Changed(); run(.5)'); eq(c.get('fig("P-m").whole.shown'), False); eq(c.get('fig("P-m").hat.shown'), True)
+
+@test
 def three_looks():
     c = client(BO); c('slash(""); run(.5)'); assert c.get('slotFor("P-bo").figure')
     c('NS.db.settings.style="models"; NS.Changed(); run(1)'); assert c.get('slotFor("P-bo").actor'); eq(len(c.get('who()').split()), 2)

@@ -65,6 +65,7 @@ python3 -m venv .venv && .venv/bin/pip install lupa pillow
 .venv/bin/python tests/render.py OUTDIR CACHE       # draws every window (see the top of the file for CACHE)
 python3 tools/check_api.py wow-ui-source/Interface/AddOns   # needs luajit; checks every game function used exists
 python3 tools/make_figures.py                      # redraws the little characters
+python3 tools/make_sheets.py                       # turns the painted sheets in Art/*.png into game textures
 python3 tools/make_data.py BUILD CACHE              # rebuilds RecipeData.lua and StandIns.lua for a new game build
 ```
 Gathering spots are a table at the top of `Gathering.lua`.

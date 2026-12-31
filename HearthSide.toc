@@ -13,6 +13,7 @@ Core.lua
 RecipeData.lua
 StandIns.lua
 FigureData.lua
+FigureSheets.lua
 Scan.lua
 Gear.lua
 Tooltip.lua

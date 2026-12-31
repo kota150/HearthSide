@@ -131,6 +131,7 @@ function T:GetTexture() return self.texture end
 function T:SetAtlas(a) assert(ATLAS[a], "no atlas " .. tostring(a)); self.atlas, self.texture, self.coord = a, nil, nil end
 function T:SetColorTexture(r, g, b, a) self.color4, self.texture, self.atlas = { r, g, b, a or 1 }, nil, nil end
 function T:SetTexCoord(...) assert(select("#", ...) == 4); self.coord = { ... } end
+function T:SetVertexOffset(i, x, y) assert(i >= 1 and i <= 4 and x and y); self.lean = x end
 function T:SetVertexColor(r, g, b) self.tint = { r, g, b } end
 
 function FS:SetText(t) assert(t == nil or type(t) == "string" or type(t) == "number"); self.text = tostring(t or "") end

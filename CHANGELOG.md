@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- New painted artwork for male gnomes, all nine classes.
+
 ## [0.1.0] - 2026-12-31
 
 First release.
