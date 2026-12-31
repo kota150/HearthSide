@@ -271,7 +271,7 @@ end
 EVENTS = {}
 for e in ([[ADDON_LOADED PLAYER_LOGIN PLAYER_LOGOUT PLAYER_LEVEL_UP BAG_UPDATE_DELAYED PLAYERBANKSLOTS_CHANGED BANKFRAME_OPENED BANKFRAME_CLOSED PLAYER_MONEY UPDATE_EXHAUSTION
   PLAYER_UPDATE_RESTING SKILL_LINES_CHANGED TRADE_SKILL_SHOW TRADE_SKILL_LIST_UPDATE NEW_RECIPE_LEARNED MAIL_INBOX_UPDATE UPDATE_PENDING_MAIL PLAYER_EQUIPMENT_CHANGED
-  PLAYER_AVG_ITEM_LEVEL_UPDATE MAIL_SEND_SUCCESS MAIL_FAILED MAIL_SHOW MAIL_CLOSED ITEM_LOCK_CHANGED GET_ITEM_INFO_RECEIVED UNIT_SPELLCAST_SUCCEEDED]]):gmatch("%S+") do EVENTS[e] = true end
+  PLAYER_AVG_ITEM_LEVEL_UPDATE MAIL_SEND_SUCCESS MAIL_FAILED MAIL_SHOW MAIL_CLOSED ITEM_LOCK_CHANGED GET_ITEM_INFO_RECEIVED UNIT_SPELLCAST_SUCCEEDED UPDATE_INSTANCE_INFO TIME_PLAYED_MSG]]):gmatch("%S+") do EVENTS[e] = true end
 Enum = { BagIndex = { Keyring = -1, Backpack = 0, Bag_1 = 1, Bag_2 = 2, Bag_3 = 3, Bag_4 = 4, ReagentBag = 5 }, ItemClass = { Recipe = 9 }, TooltipDataType = { Item = 0 }, CraftingReagentType = { Modifying = 0, Basic = 1 }, ModelLightType = { Directional = 0, Point = 1 },
   GameRule = { HardcoreRuleset = 1, PvPRuleset = 2, RPRuleset = 3 } }
 for i = 1, 9 do Enum.BagIndex["CharacterBankTab_" .. i] = 5 + i end
@@ -384,7 +384,10 @@ function GetMoney() return MONEY end
 function GetMoneyString(c) return ("%d|cffffd700g|r %02d|cffc7c7cfs|r %02d|cffeda55fc|r"):format(math.floor(c / 10000), math.floor(c / 100) % 100, c % 100) end
 function GetProfessions() local p = ME.professions or {}; return p[1] and 1, p[2] and 2, nil, p[3] and 3, p[4] and 4 end
 function GetProfessionInfo(i) local p = ME.professions[i]; return p[1], 1, p[3], p[4], 0, 0, p[2] end
-C_TradeSkillUI = { GetBaseProfessionInfo = function() return { professionID = TRADE and TRADE.skill or 0 } end, GetAllRecipeIDs = function() local t = {}; for id in pairs(TRADE.recipes) do t[#t + 1] = id end return t end,
+function GetNumSavedInstances() return #SAVED end
+function GetSavedInstanceInfo(i) return unpack(SAVED[i], 1, 12) end
+function RequestRaidInfo() C_Timer.After(0.5, function() fire("UPDATE_INSTANCE_INFO") end) end
+C_TradeSkillUI = { GetRecipeCooldown = function(id) local cd = COOLDOWNS[id]; return cd, cd ~= nil, 0, 0 end, GetBaseProfessionInfo = function() return { professionID = TRADE and TRADE.skill or 0 } end, GetAllRecipeIDs = function() local t = {}; for id in pairs(TRADE.recipes) do t[#t + 1] = id end return t end,
   GetRecipeInfo = function(id) return { learned = TRADE.recipes[id], name = RECIPES[id] and RECIPES[id].name or "Recipe " .. id } end,
   GetRecipeSchematic = function(id) local r, slots = RECIPES[id], {}; if not r then return { name = "", quantityMin = 1, reagentSlotSchematics = {} } end
     for item, n in pairs(r.reagents) do slots[#slots + 1] = { reagentType = 1, quantityRequired = n, reagents = { { itemID = item } } } end
@@ -426,6 +429,7 @@ function RESET()
   CLOCK, ORDER, frames, TIMERS, ERRORS, PRINTED, SOUNDS, MODELLOADS = 1000, 0, {}, {}, {}, {}, 0, 0
   UNLOADED, REQUESTED, SENTMAIL, ATTACHED, INBOX = {}, {}, {}, {}, {}
   CURSOR, REFUSE, NOSPLIT, NEWMAIL, TRADE, BANKOPEN, SHIFT, BROKENMODELS, TOOLTIP, MENU, POPUP = nil
+  SAVED, COOLDOWNS = {}, {}
   LAG, MONEY, ILVL, GEAR = 0.2, 1234567, 31, { [1] = 935, [5] = 935, [16] = 1482 }
   BAGS = { [0] = { size = 16, { id = 6948, bound = true }, { id = 2589, n = 20 }, { id = 2589, n = 12 }, { id = 858, n = 5 }, { id = 5350, n = 10 }, { id = 12 } }, [1] = { size = 6, { id = 2770, n = 10 } } }
   for i = 6, 14 do BAGS[i] = { size = 0 } end

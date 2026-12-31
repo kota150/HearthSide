@@ -174,7 +174,7 @@ function NS.Rested(c, guid)
   local hours = math.max(0, NS.Now() - (r.seen or NS.Now())) / 3600
   return math.min(100, r.percent + hours * (100 / 240) / (r.inInn and 1 or 4)), true
 end
--- { asleep, mail, red, bags } plus a line of words for each sign.
+-- { asleep, mail, red, ready, bags } plus a line of words for each sign.
 function NS.Signs(c, guid)
   local s, words = {}, {}
   local rested, about = NS.Rested(c, guid)
@@ -189,6 +189,9 @@ function NS.Signs(c, guid)
     s.red = left and left < 3 * NS.DAY or false
     words[#words + 1] = (soonest and NS.Plural(letters, "letter") .. " waiting" or "New mail is waiting")
       .. (s.red and (", the first expires " .. (left < NS.DAY and "today" or "in " .. NS.Plural(math.floor(left / NS.DAY), "day"))) or "")
+  end
+  for _, cd in ipairs(NS.Track.Cooldowns(c)) do
+    if cd.ready <= NS.Now() then s.ready = true; words[#words + 1] = "Ready to craft: " .. NS.Track.CooldownName(cd) end
   end
   if c.freeSlots and c.freeSlots <= 4 then
     s.bags = true
@@ -256,6 +259,7 @@ local function command(text)
   word = word:lower()
   if word == "" then HearthSide_Toggle()
   elseif word == "camp" then HearthSide_ToggleGathering()
+  elseif word == "today" then NS.UI.Open("today")
   elseif word == "craft" then NS.UI.Open("tocraft")
   elseif word == "search" then NS.UI.Search(rest)
   elseif word == "debug" then debugReport()
@@ -264,7 +268,7 @@ local function command(text)
     if #hits == 1 then NS.Forget(hits[1])
     elseif #hits == 0 then NS.Print("No character called \"" .. rest .. "\". Type the full name, as it's shown in the list.")
     else NS.Print("More than one character is called that. Right-click the right one in the list instead.") end
-  else NS.Print("/hs, /hs camp, /hs craft, /hs search <item>, /hs forget <full name>, /hs debug") end
+  else NS.Print("/hs, /hs today, /hs camp, /hs craft, /hs search <item>, /hs forget <full name>, /hs debug") end
 end
 SLASH_HEARTHSIDE1, SLASH_HEARTHSIDE2 = "/hearthside", "/hs"
 SlashCmdList.HEARTHSIDE = command

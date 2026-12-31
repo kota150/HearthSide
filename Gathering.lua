@@ -235,17 +235,18 @@ local function tooltip(tip, self)
   if mailing() and not you and #NS.Crafts.ToSend(self.guid) > 0 then tip:AddLine("You're carrying materials for its To Craft list", 1, 0.82, 0) end
   if not (mailing() and you) then tip:AddLine(mailing() and "Click to write to this character" or "Click for gear, bags and bank", 0.25, 1, 0.25) end
 end
-local ICONS = { mail = "Interface\\Icons\\INV_Letter_15", bags = "Interface\\Icons\\INV_Misc_Bag_08", asleep = "Interface\\Icons\\Spell_Nature_Sleep" }
+local SIGNS = { "mail", "ready", "bags", "asleep" }
+local ICONS = { ready = "Interface\\Icons\\Trade_BlackSmithing", mail = "Interface\\Icons\\INV_Letter_15", bags = "Interface\\Icons\\INV_Misc_Bag_08", asleep = "Interface\\Icons\\Spell_Nature_Sleep" }
 local function signIcons(parent, size)
   local set = {}
-  for _, k in ipairs({ "mail", "bags", "asleep" }) do
+  for _, k in ipairs(SIGNS) do
     local t = parent:CreateTexture(nil, "OVERLAY"); t:SetSize(size, size); t:SetTexture(ICONS[k]); t:SetTexCoord(0.08, 0.92, 0.08, 0.92); t:Hide()
     set[k] = t
   end
   -- Shows the ones that apply, side by side. place(texture, i, n) puts the i-th of n.
   function set.Update(signs, place)
     local on = {}
-    for _, k in ipairs({ "mail", "bags", "asleep" }) do set[k]:SetShown(signs[k] or false); if signs[k] then on[#on + 1] = set[k] end end
+    for _, k in ipairs(SIGNS) do set[k]:SetShown(signs[k] or false); if signs[k] then on[#on + 1] = set[k] end end
     if signs.red then set.mail:SetVertexColor(1, 0.25, 0.2) else set.mail:SetVertexColor(1, 1, 1) end
     for i, t in ipairs(on) do t:ClearAllPoints(); place(t, i, #on) end
   end

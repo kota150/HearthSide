@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0] - 2027-01-01
+
+- New **Today** tab: which of your characters needs you most, and why. Expiring mail, ready cooldowns, to-do notes, full bags, raids that have reset and rested XP, all in one list. Also `/hs today`.
+- **Coming up**: when cooldowns, lockouts and mail run out, across all your characters.
+- **Progress** tab on each character with its profession cooldowns, raid and dungeon lockouts and time played.
+- A new sign over a character in the Gathering when a profession cooldown is ready.
+- HearthSide learns a cooldown when you open the profession's window after using it, and time played when you type `/played`.
+
 ## [0.3.0] - 2026-12-31
 
 - New painted artwork for orcs, trolls, tauren, undead, skyborne and female night elves. Every race and class is now painted.

@@ -19,10 +19,17 @@ Click the minimap button, or type `/hs`.
 
 <img src="docs/screenshots/inventory.png" width="600" alt="The Inventory tab: every item on every character, with a search box">
 
+## Today
+Who should you play next? The **Today** tab (`/hs today`) puts the character that needs you most at the top and says why: mail about to expire, a cooldown that's ready, a to-do note, full bags, a raid that has reset or a full rested bar. **Coming up** lists everything with a time limit.
+
+<img src="docs/screenshots/today.png" width="600" alt="The Today tab: characters sorted by who needs you, and a list of what's coming up">
+
+Click a character and open its **Progress** tab for its cooldowns, lockouts and time played. The game only shares these at certain moments: open a profession's window after using a cooldown, and type `/played` once on each character.
+
 ## The Gathering
 Your characters around a fire, across the top of the Alts tab. For a small window with just the scene, right-click the minimap button, type `/hs camp`, or set a key.
 
-Signs show who needs you: **asleep** is fully rested, an **envelope** is mail waiting (**red**: it expires soon), a **bag** is nearly full bags. Hover for the details.
+Signs show who needs you: **asleep** is fully rested, an **envelope** is mail waiting (**red**: it expires soon), a **hammer** is a profession cooldown that's ready, a **bag** is nearly full bags. Hover for the details.
 
 | Spot | Unlocks when you have |
 | --- | --- |
@@ -65,7 +72,7 @@ At a mailbox, click the crafter and press **Select To Craft items**: it picks ou
 Hover a pattern, plan, recipe, formula or schematic to see who knows it, who can learn it and who needs more skill. "Not scanned" means that character hasn't opened that profession's window yet.
 
 ## Commands
-`/hs` · `/hs camp` · `/hs craft` · `/hs search linen` · `/hs forget Full Name` · `/hs debug`
+`/hs` · `/hs today` · `/hs camp` · `/hs craft` · `/hs search linen` · `/hs forget Full Name` · `/hs debug`
 
 Works beside GuildHold: only one of the two mail panels shows at a time, and the Alts tab switches between them.
 

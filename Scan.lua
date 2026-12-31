@@ -113,7 +113,7 @@ function Scan.Recipes()
   local learned, any = all and {} or p.recipes or {}, false
   for _, id in ipairs(ids) do
     local info = T.GetRecipeInfo(id)
-    if info and Safe(info.learned) and Safe(info.name) then learned[id] = info.name; any = true; NS.Crafts.Learn(id, NS.SkillParent[skill] or skill) end
+    if info and Safe(info.learned) and Safe(info.name) then learned[id] = info.name; any = true; NS.Crafts.Learn(id, NS.SkillParent[skill] or skill); NS.Track.Cooldown(id, NS.SkillParent[skill] or skill, info.name) end
   end
   if not any then return end -- every crafter knows something: an empty answer means it's still loading
   p.recipes, p.scanned = learned, NS.Now()

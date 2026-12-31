@@ -367,6 +367,35 @@ def todo_shows_at_login_until_ticked():
     c.reload(bo); c(CAST); has(c.get('texts()'), 'Buy arrows'); c('for _,f in ipairs(frames) do if f.kind=="CheckButton" and f:IsVisible() and f.label.text=="Buy arrows" then f:Click() break end end; run(1)')
     eq(c.get('#NS.me.todo'), 0); c.reload(bo); eq(c.get('HearthSideNotes'), None)
 
+# Today ---------------------------------------------------------------------------------------------------------------------------
+@test
+def cooldowns_are_remembered():
+    c = client(BO); c('TRADE={skill=171,recipes={[501]=true,[502]=true}}; ME.professions[1]={"Alchemy",171,200,225}; fire("SKILL_LINES_CHANGED"); run(1); COOLDOWNS={[501]=172800,[502]=172800}; fire("TRADE_SKILL_SHOW"); run(1)')
+    eq(c.get('#NS.Track.Cooldowns(NS.me)'), 1); eq(c.get('NS.Track.Cooldowns(NS.me)[1].more'), 1); eq(c.get('NS.Signs(NS.me,NS.guid).ready'), None)
+    c('NS.UI.Open("today"); run(.5)'); t = c.get('texts()'); has(t, 'Transmute: A to B and 1 other'); has(t, 'in 2 days')
+    c.reload('ME={guid="P-2",first="Zed",last="Ironwood",class="ROGUE",race="Gnome",level=60}; days(3)'); c(CAST)
+    c('NS.UI.Open("today"); run(.5)'); has(c.get('texts()'), 'Transmute: A to B and 1 other: ready to craft'); eq(c.get('NS.Signs(NS.db.characters["Player-1-01"],"Player-1-01").ready'), True)
+    c('NS.UI.Open("progress","Player-1-01"); run(.5)'); has(c.get('texts()'), 'Ready')
+
+@test
+def a_cooldown_used_up_early_or_reset():
+    c = client(); c('TRADE={skill=197,recipes={[2963]=true}}; COOLDOWNS={[2963]=90000}; fire("TRADE_SKILL_SHOW"); run(1); COOLDOWNS={}; fire("TRADE_SKILL_LIST_UPDATE"); run(1)'); eq(c.get('NS.Track.Cooldowns(NS.me)[1].ready<=NS.Now()'), True)
+    c('NS.me.cooldowns=nil; COOLDOWNS={[2963]=30}; fire("TRADE_SKILL_LIST_UPDATE"); run(1)'); eq(c.get('#NS.Track.Cooldowns(NS.me)'), 0)
+
+@test
+def lockouts_and_time_played():
+    c = client(setup='SAVED={{"Molten Core",1,86400*3,9,true,false,0,true,40,"40 Player",10,4},{"Old Place",2,0,9,false,false,0,true,40,"40 Player",1,1}}')
+    eq(c.get('#NS.me.lockouts'), 1); c('NS.UI.Open("progress",NS.guid); run(.5)'); t = c.get('texts()'); has(t, 'Molten Core'); has(t, '4 of 10 bosses'); has(t, 'resets in 3 days'); has(t, 'Type /played once')
+    c('fire("TIME_PLAYED_MSG",86400*2+3600*5,60); run(60); NS.UI.Refresh()'); has(c.get('texts()'), '2 days, 5 hours')
+    c.reload('ME={guid="P-2",first="Zed",last="Ironwood",class="ROGUE",race="Gnome",level=60}; SAVED={}; days(4)'); c(CAST); eq(c.get('NS.db.characters["Player-1-01"].played>86400*2+3600*5+50'), True)
+    c('NS.UI.Open("today"); run(.5)'); has(c.get('texts()'), 'Molten Core has reset')
+
+@test
+def who_needs_you_most():
+    c = client(alt('P-m', 'Mia', extra='c.mailbox={letters={NS.Now()+86400*2+5000}}'), alt('P-b', 'Bag', extra='c.freeSlots=0'), alt('P-f', 'Fine'), alt('P-t', 'Todd', extra='c.todo={"a","b","c","d","e","f"}'))
+    c('ME.rested=0; fire("UPDATE_EXHAUSTION"); NS.UI.Open("today"); run(.5)'); t = c.get('texts()')
+    i = [t.index(n) for n in ('Todd Ironwood', 'Mia Ironwood', 'Bag Ironwood', 'Fine Ironwood')]; eq(i, sorted(i)); has(t, 'and 3 more things'); has(t, 'Doing fine'); has(t, 'Bags are full')
+
 @test
 def expiring_mail_warning():
     c = client(alt('P-m', 'Mia', extra='c.mailbox={letters={NS.Now()+86400*2+5000}}')); c.reload(); c(CAST); has(c.get('texts()'), 'expires in 2 days'); has(c.get('table.concat(PRINTED,"")'), 'Mia Ironwood')

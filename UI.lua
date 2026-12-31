@@ -4,8 +4,8 @@ local W, Gear, G = NS.W, NS.Gear, NS.Gathering
 local UI = { view = "alts", pages = {} }
 NS.UI = UI
 local win, pages = nil, UI.pages
-local MAIN, CHARACTER = { "Alts", "Inventory", "To Craft", "Settings" }, { "Gear", "Bags", "Bank", "Crafts" }
-local VIEWS, CHARACTER_VIEWS = { "alts", "inventory", "tocraft", "settings" }, { "gear", "bags", "bank", "crafts" }
+local MAIN, CHARACTER = { "Alts", "Today", "Inventory", "To Craft", "Settings" }, { "Gear", "Bags", "Bank", "Crafts", "Progress" }
+local VIEWS, CHARACTER_VIEWS = { "alts", "today", "inventory", "tocraft", "settings" }, { "gear", "bags", "bank", "crafts", "progress" }
 
 -- Hide, Forget -------------------------------------------------------------------------------------------------------------
 StaticPopupDialogs.HEARTHSIDE_FORGET = {

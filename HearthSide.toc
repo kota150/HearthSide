@@ -14,6 +14,7 @@ RecipeData.lua
 StandIns.lua
 FigureData.lua
 FigureSheets.lua
+Track.lua
 Scan.lua
 Gear.lua
 Tooltip.lua
@@ -24,3 +25,4 @@ Figures.lua
 Gathering.lua
 UI.lua
 CraftUI.lua
+Today.lua
