@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0] - 2027-01-03
+
+- **Mail rules**: say once that cloth goes to your tailor and herbs to your alchemist, by kind of material or for a single item. At a mailbox, the Mail rules button selects what goes to each character in turn. You still press Fill and Send yourself.
+- **Keep stocked**: say how many of something a character should have, such as 20 potions on your priest. Mail rules tops it up from what you're carrying, and the Today tab says when it runs low and who has more.
+- Right-click an item in the Inventory to add it to either. The page is behind the Mail rules button there, or type `/hs rules`.
+- What you need for your own crafts, or to stay stocked yourself, is never picked.
+
 ## [0.5.0] - 2027-01-02
 
 - **Who has it, on every item tooltip**: how many each of your characters has in bags, bank and mail. Turn it off in Settings.

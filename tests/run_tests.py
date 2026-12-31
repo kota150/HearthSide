@@ -419,6 +419,30 @@ def clean_sweep():
     c('openMailbox(); NS.Mail.SetTarget("P-bo"); run(.2)'); c('NS.Mail.SetTarget("P-m"); run(.2); button("Clean sweep"):Click()'); eq(c.get('select(2,NS.Mail.Letters())'), 2)
     c('NS.Mail.Fill(); run(2); NS.Mail.Send(); run(1)'); eq(c.get('#SENTMAIL[1].items'), 2); eq(c.get('SENTMAIL[1].to'), 'Mia Ironwood')
 
+# Mail rules -------------------------------------------------------------------------------------------------------------------------------
+@test
+def mail_rules_go_round_everyone():
+    c = client(BO, alt('P-t', 'Tia', extra='c.bags.items={}'), alt('P-p', 'Pam', cls='PRIEST', extra='c.bags.items={[858]=1}'))
+    c('NS.UI.Open("inventory"); run(.5); cell(858):Click("RightButton"); MENU["Keep stocked on Pam Ironwood"](); run(.3)'); eq(c.get('NS.Rules.Keep("P-p",858)'), 20); eq(c.get('NS.UI.view'), 'rules')
+    c('for i=1,3 do button("-"):Click() end; SHIFT=true; button("-"):Click(); SHIFT=false; run(.3)'); eq(c.get('NS.Rules.Keep("P-p",858)'), 4); has(c.get('texts()'), 'has 1')
+    c('NS.Rules.SetKind(5,"P-t"); NS.UI.Open("inventory"); run(.3); cell(2770):Click("RightButton"); MENU["Always mail to Bo Ironwood"](); NS.UI.Open("rules"); run(.3)'); has(c.get('texts()'), 'Copper Ore'); has(c.get('texts()'), 'to |cfffff468Bo Ironwood')
+    c('HearthSideWindow:Hide(); openMailbox()')
+    for _ in range(3): c('button("Mail rules"):Click(); run(.2); button("3. Fill"):Click(); run(3); button("4. Send"):Click(); run(2)')
+    sent = c.get('(function() local t={}; for _,m in ipairs(SENTMAIL) do local n=0; for _,i in ipairs(m.items) do n=n+i[2] end; t[#t+1]=m.to:match("%S+")..n end; table.sort(t); return table.concat(t," ") end)()'); eq(sent, 'Bo10 Pam3 Tia32')
+    c('button("Mail rules"):Click()'); has(c.get('NS.Mail.status'), 'nothing to send')
+
+@test
+def rules_leave_what_you_need():
+    c = client(BO); c('NS.Rules.SetKind(5,"P-bo"); NS.Rules.SetKeep(NS.guid,2589,25)'); eq(c.get('NS.Rules.Plan()["P-bo"][2589]'), 7)
+    c('NS.Rules.SetItem(2589,NS.guid)'); eq(c.get('NS.Rules.Plan()["P-bo"]'), None)
+    c('NS.Rules.SetItem(2589,nil); NS.Rules.SetKeep("P-bo",2589,10); NS.Rules.SetKeep(NS.guid,2589,0)'); eq(c.get('NS.Rules.Plan()["P-bo"][2589]'), 32)
+    c('NS.UI.Open("today"); run(.3)'); has(c.get('texts()'), 'Low on Linen Cloth: 7 of 10, Anna has 32')
+    c('NS.Forget("P-bo"); run(.3)'); eq(c.get('NS.Rules.Kind(5)'), None); eq(c.get('NS.db.stock["P-bo"]'), None)
+
+@test
+def rules_stay_inside_a_faction():
+    c = client(alt('P-h', 'Hog', race='Orc', extra='c.faction="Horde"')); c('NS.db.stock["P-h"]={[2589]=50}; NS.Rules.SetKind(5,"P-h")'); eq(c.get('next((NS.Rules.Plan()))'), None)
+
 @test
 def expiring_mail_warning():
     c = client(alt('P-m', 'Mia', extra='c.mailbox={letters={NS.Now()+86400*2+5000}}')); c.reload(); c(CAST); has(c.get('texts()'), 'expires in 2 days'); has(c.get('table.concat(PRINTED,"")'), 'Mia Ironwood')

@@ -78,6 +78,19 @@ function Mail.SelectCrafts()
   edited()
   say("Selected what " .. c.name .. " needs. Press Fill." .. (more and " Your bank has more." or ""))
 end
+-- Selects what the mail rules have for the chosen character, or moves on to the next one they have something for.
+function Mail.SelectRules()
+  if Mail.busy or Mail.sending then return end
+  local plan, stacks = NS.Rules.Plan()
+  local all = NS.Rules.Recipients(plan)
+  if #all == 0 then say("Your rules have nothing to send from your bags."); return end
+  if not Mail.target or not plan[Mail.target] then Mail.SetTarget(all[1]) end
+  Mail.selected = {} -- only what's meant for this character
+  for _, p in ipairs(NS.Rules.ToSend(Mail.target, plan, stacks)) do Mail.selected[p.stack.key] = { key = p.stack.key, bag = p.stack.bag, slot = p.stack.slot, id = p.stack.id, n = p.n } end
+  edited()
+  say("For " .. NS.db.characters[Mail.target].name .. ". Press Fill." .. (#all > 1 and " Then Mail rules again: " .. #all - 1 .. " more to write to." or ""))
+  NS.Changed()
+end
 -- Selects what belongs with the chosen character, so scattered materials end up in one place.
 function Mail.SelectSweep()
   if Mail.busy or Mail.sending then return end

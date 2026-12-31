@@ -117,7 +117,10 @@ local function itemGrid(parent, tooltip)
     local b = W.ItemButton(g.child, 36)
     b.listsOwners = tooltip ~= nil
     W.Tooltip(b, function(t, self) W.ShowItem(t, self.item); if tooltip then tooltip(t, self.item) end end)
-    b:SetScript("OnClick", function(self) local _, link = C_Item.GetItemInfo(self.item); if link then HandleModifiedItemClick(link) end end)
+    b:SetScript("OnClick", function(self, button)
+      if button == "RightButton" then UI.ItemMenu(self, self.item); return end
+      local _, link = C_Item.GetItemInfo(self.item); if link then HandleModifiedItemClick(link) end
+    end)
     return b
   end)
   -- counts: item ID -> number. Returns how many different items passed the search.
@@ -167,8 +170,9 @@ function pages.inventory(p)
   UI.box:SetSize(190, 22); UI.box:SetPoint("LEFT", where, "RIGHT", 18, 0)
   UI.box:HookScript("OnTextChanged", function() NS.Schedule("search", 0.15, UI.Refresh) end)
   local inset = W.Inset(p); inset:SetPoint("TOPLEFT", 0, -28); inset:SetPoint("BOTTOMRIGHT", 0, 24)
-  local note = W.Text(p, "GameFontDisableSmall"); note:SetPoint("BOTTOMLEFT", 6, 7); note:SetPoint("RIGHT", -140, 0); note:SetWordWrap(false)
+  local note = W.Text(p, "GameFontDisableSmall"); note:SetPoint("BOTTOMLEFT", 6, 7); note:SetPoint("RIGHT", -256, 0); note:SetWordWrap(false)
   local sweep = W.Button(p, "Clean sweep", 110, function() UI.Open("sweep") end); sweep:SetPoint("BOTTOMRIGHT", -22, 0)
+  local rules = W.Button(p, "Mail rules", 110, function() UI.Open("rules") end); rules:SetPoint("RIGHT", sweep, "LEFT", -4, 0)
   local empty = W.Text(inset, "GameFontDisable", "CENTER"); empty:SetPoint("CENTER"); empty:SetWidth(380)
   local function people() return UI.who and NS.db.characters[UI.who] and { UI.who } or NS.Characters(NS.Visible) end
   local function included(place) return not UI.where or UI.where == place end

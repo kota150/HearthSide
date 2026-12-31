@@ -302,8 +302,9 @@ ITEMS = {
   [1206] = { "Moss Agate", 2, "INV_Misc_Gem_Emerald_02" }, [2598] = { "Pattern: Red Linen Robe", 2, "INV_Scroll_03", 9 }, [99999] = { "Pattern: Strange New Hat", 2, "INV_Scroll_03", 9 }, [8953] = { "Book of Class Things", 1, "INV_Misc_Book_09", 9 },
 }
 ITEMS[7001] = { "Fine Robe", 2, "INV_Chest_Cloth_12", 4, where = "INVTYPE_CHEST", sub = 1, level = 25, needs = 18, stack = 1 }; ITEMS[7002] = { "Old Robe", 1, "INV_Chest_Cloth_12", 4, where = "INVTYPE_CHEST", sub = 1, level = 9, stack = 1 }
+for _, id in ipairs({ 2589, 2592, 2996 }) do if ITEMS[id] then ITEMS[id].sub = 5 end end
 C_Item = {}
-function C_Item.GetItemInfoInstant(l) local id = tonumber(l) or tonumber(tostring(l):match("item:(%d+)")); local i = ITEMS[id]; if not i then return end return id, "", "", "", "Interface\\Icons\\" .. i[3], i[4] or 7, 0 end
+function C_Item.GetItemInfoInstant(l) local id = tonumber(l) or tonumber(tostring(l):match("item:(%d+)")); local i = ITEMS[id]; if not i then return end return id, "", "", "", "Interface\\Icons\\" .. i[3], i[4] or 7, i.sub or 0 end
 function C_Item.GetItemInfo(l) local id = tonumber(l) or tonumber(tostring(l):match("item:(%d+)")); local i = ITEMS[id]; if not i or UNLOADED[id] then return end return i[1], "|Hitem:" .. id .. "|h[" .. i[1] .. "]|h", i[2], i.level or 10, i.needs or 0, "", "", i.stack or 20, i.where or "", 0, 0, i[4] or 7, i.sub or 0, i.bind or 0 end
 function C_Item.RequestLoadItemDataByID(id) REQUESTED[id] = true end
 C_TooltipInfo = { GetBagItem = function(bag, slot) local s = BAGS[bag][slot]; local i = s and ITEMS[s.id]; if i then return { lines = { { leftText = i[1] }, { leftText = i[5] } } } end end }
@@ -407,7 +408,7 @@ function IsShiftKeyDown() return SHIFT or false end
 function GetCursorPosition() return 0, 0 end
 StaticPopupDialogs, SlashCmdList = {}, {}
 function StaticPopup_Show(which, text, _, data) POPUP = { which, text, data } end
-MenuUtil = { CreateContextMenu = function(owner, fn) MENU = {}; fn(owner, { CreateTitle = function() end, CreateButton = function(_, t, f) MENU[t] = f end }) end }
+MenuUtil = { CreateContextMenu = function(owner, fn) MENU = {}; fn(owner, { CreateTitle = function() end, CreateButton = function(_, t, f) MENU[t] = f; return { CreateButton = function(_, u, g) MENU[t .. " " .. u:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")] = g end } end }) end }
 function PanelTemplates_SetNumTabs(f, n) f.numTabs = n end
 function PanelTemplates_SetTab(f, n) f.selectedTab = n; for i, t in ipairs(f.Tabs) do t.selected = i == n end end
 function PanelTemplates_SelectTab(t) t.selected = true; t:Disable() end

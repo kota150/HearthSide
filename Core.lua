@@ -67,6 +67,7 @@ local function initDB()
   local db = HearthSideDB
   db.version = db.version or 1
   db.settings, db.unlocked, db.characters = db.settings or {}, db.unlocked or {}, db.characters or {}
+  db.rules, db.stock = db.rules or {}, db.stock or {}
   db.recipes, db.craft = db.recipes or {}, db.craft or {}
   if db.settings.scene == false then db.settings.style = "list" end -- from before there were three to choose from
   db.settings.scene = nil
@@ -260,6 +261,7 @@ local function command(text)
   if word == "" then HearthSide_Toggle()
   elseif word == "camp" then HearthSide_ToggleGathering()
   elseif word == "today" then NS.UI.Open("today")
+  elseif word == "rules" then NS.UI.Open("rules")
   elseif word == "craft" then NS.UI.Open("tocraft")
   elseif word == "search" then NS.UI.Search(rest)
   elseif word == "debug" then debugReport()
@@ -268,7 +270,7 @@ local function command(text)
     if #hits == 1 then NS.Forget(hits[1])
     elseif #hits == 0 then NS.Print("No character called \"" .. rest .. "\". Type the full name, as it's shown in the list.")
     else NS.Print("More than one character is called that. Right-click the right one in the list instead.") end
-  else NS.Print("/hs, /hs today, /hs camp, /hs craft, /hs search <item>, /hs forget <full name>, /hs debug") end
+  else NS.Print("/hs, /hs today, /hs camp, /hs craft, /hs rules, /hs search <item>, /hs forget <full name>, /hs debug") end
 end
 SLASH_HEARTHSIDE1, SLASH_HEARTHSIDE2 = "/hearthside", "/hs"
 SlashCmdList.HEARTHSIDE = command

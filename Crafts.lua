@@ -152,6 +152,18 @@ function Crafts.Lacks(guid)
   for id, n in pairs(cache.wants[guid] or {}) do if n > (own[id] or 0) then lacks[id] = n - (own[id] or 0) end end
   return lacks
 end
+-- Adds n of an item to picks, from its stacks: whole ones first, biggest first, so at most one has to be split. Returns
+-- how many it couldn't find.
+function Crafts.Pick(stacks, n, picks)
+  local part
+  table.sort(stacks, function(a, b) if a.count ~= b.count then return a.count > b.count end return a.key < b.key end)
+  for _, s in ipairs(stacks) do
+    if n > 0 and s.count <= n then picks[#picks + 1] = { stack = s, n = s.count }; n = n - s.count
+    elseif n > 0 then part = s end
+  end
+  if n > 0 and part then picks[#picks + 1] = { stack = part, n = n }; n = 0 end
+  return n
+end
 -- What a character has to be holding for its part of the list: item -> how many.
 function Crafts.Wants(guid) Crafts.Plan(); return cache.wants[guid] or {} end
 -- The part of that you're carrying: { stack, n } for each stack to put in the mail. What you need for crafts of your own
@@ -163,14 +175,7 @@ function Crafts.ToSend(guid)
   for _, s in ipairs(NS.Mail.Stacks()) do if lacks[s.id] then byItem[s.id] = byItem[s.id] or {}; table.insert(byItem[s.id], s) end end
   for id, n in pairs(lacks) do
     n = math.min(n, (own[id] or 0) - (keep[id] or 0))
-    -- Whole stacks first, biggest first, so at most one stack of each item has to be split.
-    local stacks, part = byItem[id] or {}, nil
-    table.sort(stacks, function(a, b) if a.count ~= b.count then return a.count > b.count end return a.key < b.key end)
-    for _, s in ipairs(stacks) do
-      if n > 0 and s.count <= n then picks[#picks + 1] = { stack = s, n = s.count }; n = n - s.count
-      elseif n > 0 then part = s end
-    end
-    if n > 0 and part then picks[#picks + 1] = { stack = part, n = n }; n = 0 end
+    n = Crafts.Pick(byItem[id] or {}, n, picks)
     if n > 0 and NS.me.bank and NS.me.bank.items[id] then more = true end
   end
   return picks, more

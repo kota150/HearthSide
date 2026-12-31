@@ -61,6 +61,16 @@ Nothing is sent until you press Send. Only characters of the same faction and ru
 
 <img src="docs/screenshots/sweep.png" width="600" alt="The Clean sweep page: scattered materials and who should collect them">
 
+### Mail rules
+Say once where things go, on the **Mail rules** page (`/hs rules`, or the button on the Inventory tab):
+
+- **Where things go**: pick a character for cloth, herbs, leather and so on. For a single item, right-click it in the Inventory and choose **Always mail to**.
+- **Keep stocked**: right-click an item, choose **Keep stocked on** and set how many that character should have.
+
+At a mailbox, press **Mail rules**, then Fill and Send, and repeat until it says there's nothing left. Shortages are topped up first and the rest follows the rules. It never picks what your own crafts need, and it only knows what a character had when you last played it.
+
+<img src="docs/screenshots/rules.png" width="600" alt="The Mail rules page: where each kind of material goes, and what to keep stocked">
+
 ## To Craft: farm on one character for another
 <img src="docs/screenshots/to-craft.png" width="600" alt="The To Craft tab: what to make on the left, and the materials to buy, make and farm on the right">
 
@@ -78,7 +88,7 @@ At a mailbox, click the crafter and press **To Craft items**: it picks out every
 Hover a pattern, plan, recipe, formula or schematic to see who knows it, who can learn it and who needs more skill. "Not scanned" means that character hasn't opened that profession's window yet.
 
 ## Commands
-`/hs` · `/hs today` · `/hs camp` · `/hs craft` · `/hs search linen` · `/hs forget Full Name` · `/hs debug`
+`/hs` · `/hs today` · `/hs camp` · `/hs craft` · `/hs rules` · `/hs search linen` · `/hs forget Full Name` · `/hs debug`
 
 Works beside GuildHold: only one of the two mail panels shows at a time, and the Alts tab switches between them.
 
