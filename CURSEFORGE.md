@@ -6,7 +6,7 @@ CurseForge project settings
   License:     All Rights Reserved, same as the LICENSE file
   Logo:        docs/logo/hearthside-icon.png
   Project ID:  1923628 (already in HearthSide.toc)
-Take in-game screenshots for the Images tab: the Alts tab with the Gathering, quick mail at a mailbox, To Craft, a character page.
+Images tab: upload docs/screenshots/*.png (alts first). Still worth taking: quick mail at a mailbox, a Gear page.
 -->
 <!-- Paste everything below this line into the CurseForge project description (Markdown mode). -->
 
@@ -18,8 +18,10 @@ Take in-game screenshots for the Images tab: the Alts tab with the Gathering, qu
 
 HearthSide remembers what each of your characters has and shows it on all the others: gear, bags, banks, gold, professions and mail. For **WoW Forever**.
 
+![The Alts tab, with characters gathered in an inn](https://raw.githubusercontent.com/kota150/HearthSide/main/docs/screenshots/alts.png)
+
 ## The Gathering
-Your characters, drawn as little people, wander, hop and nap around a campfire at the top of the window. Each one has the look of its race and class: tiny gnomes, horned tauren, mages in starry hats, druids with antlers.
+Your characters wander, hop and nap around a campfire at the top of the window. Each one has the look of its race and class: pink-haired gnomes, bearded dwarves, mages in starry hats, druids with antlers. Gnomes, humans, dwarves and male night elves have painted artwork, and the other races have simpler drawings for now.
 
 You can see who needs you:
 
@@ -35,11 +37,16 @@ At a mailbox, click a character, click some items, then press **Fill** and **Sen
 ## To Craft
 Farm on your main for the things your alts can make. Pick what you want crafted and HearthSide adds up the materials: what to farm, what to buy from a vendor, what to make first, and what you already have on any character. Keep the farming list on screen while you're out, then use **Select To Craft items** at a mailbox to pick out what that crafter needs.
 
+![The To Craft tab](https://raw.githubusercontent.com/kota150/HearthSide/main/docs/screenshots/to-craft.png)
+
 ## And more
 - **Search everything**: find any item in anyone's bags or bank.
+- **Gear pages**: what each character is wearing, with empty slots outlined.
 - **Recipe tooltips**: see which alt knows a recipe, can learn it, or needs more skill.
 - **Notes to your alts**: they appear when you log in to that character.
 - **Mail warnings**: a heads-up at login before another character's mail expires.
+
+![The Inventory tab](https://raw.githubusercontent.com/kota150/HearthSide/main/docs/screenshots/inventory.png)
 
 ## Getting started
 1. Log in to each character once so HearthSide can meet them. An addon only sees the character you're playing.

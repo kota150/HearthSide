@@ -4,15 +4,20 @@
 
 All your characters in one window, a campfire where they gather, and mail to any of them in a few clicks. For **WoW Forever**.
 
+<img src="docs/screenshots/alts.png" width="600" alt="The Alts tab: four characters in an inn above a list of their levels, professions and gold">
+
 An addon only sees the character you're playing, so **log in to each character once**, and open its bank and its profession windows once. HearthSide remembers the rest.
 
 ## Your characters
 Click the minimap button, or type `/hs`.
 
-- **Alts**: level, item level, professions, gold and how old the bank information is. Click a character for its gear, bags and bank. Right-click to hide or forget it.
+- **Alts**: level, item level, professions, gold and how old the bank information is. Click a character for its gear, bags, bank and crafts. Right-click to hide or forget it.
 - **Inventory**: everything everyone has. Search by name, pick a character, or look only in bags or banks. Hover an item to see who has it.
+- **Gear**: what a character is wearing, around a big picture of it. Empty slots are outlined in red.
 - **To-do notes**: write one on a character's page and it appears when you log in to that character, until you tick it off.
 - **Expiring mail**: a warning at login when another character's mail has less than three days left.
+
+<img src="docs/screenshots/inventory.png" width="600" alt="The Inventory tab: every item on every character, with a search box">
 
 ## The Gathering
 Your characters around a fire, across the top of the Alts tab. For a small window with just the scene, right-click the minimap button, type `/hs camp`, or set a key.
@@ -27,7 +32,11 @@ Signs show who needs you: **asleep** is fully rested, an **envelope** is mail wa
 
 The newest spot is used unless you pick one in Settings. Spots stay unlocked for good.
 
-Everyone is a little drawn character with the look of its race and class, wandering about the scene. Point at one and it stops for you. Settings has two other choices: **3D models** (stand-ins of the same race and gender, because the game can't draw a character that's logged out) or **just a list**.
+Everyone is a little character with the look of its race and class, wandering about the scene. Point at one and it stops for you. Gnomes, humans, dwarves and male night elves have painted artwork; the others have simpler drawings for now.
+
+Settings has two other choices: **3D models** (stand-ins of the same race and gender, because the game can't draw a character that's logged out) or **just a list**. With 3D models on, the Gear page shows your real character too.
+
+<img src="docs/screenshots/settings.png" width="600" alt="The Settings tab">
 
 ## Quick mail
 At a mailbox the Gathering opens beside the mail window (or click the **Alts** tab on it):
@@ -40,6 +49,8 @@ At a mailbox the Gathering opens beside the mail window (or click the **Alts** t
 Nothing is sent until you press Send. Only characters of the same faction and ruleset are offered, because the others can't get your mail.
 
 ## To Craft: farm on one character for another
+<img src="docs/screenshots/to-craft.png" width="600" alt="The To Craft tab: what to make on the left, and the materials to buy, make and farm on the right">
+
 1. Open each crafter's profession windows once, so HearthSide knows their recipes and materials.
 2. Click a character, open its **Crafts** tab and add what you want made.
 3. `/hs craft` (the **To Craft** tab) adds up the materials: what to **farm**, what to **buy** from a vendor, what to **make first**, and what you already have on any character.
@@ -68,6 +79,8 @@ python3 tools/make_figures.py                      # redraws the little characte
 python3 tools/make_sheets.py                       # turns the painted sheets in Art/*.png into game textures
 python3 tools/make_data.py BUILD CACHE              # rebuilds RecipeData.lua and StandIns.lua for a new game build
 ```
+Painted characters: add `Art/fantasy-adventurers-<race>-<male|female>.png` (3 x 3 on a transparent background, facing right, in the class order listed in `tools/make_sheets.py`) and run `make_sheets.py`.
+
 Gathering spots are a table at the top of `Gathering.lua`.
 
 ## Releasing
