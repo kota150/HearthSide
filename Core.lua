@@ -58,7 +58,7 @@ end)
 
 -- Saved data ---------------------------------------------------------------------------------------------------------
 local DEFAULTS = {
-  recipeTooltip = true, mailPanel = true, scene = true, altsScene = true, animate = true, savedGear = false,
+  recipeTooltip = true, mailPanel = true, style = "figures", altsScene = true, animate = true, savedGear = false,
   craftTooltip = true, breakDown = true, farmList = false,
   minimap = true, minimapAngle = 215, scale = 1, spot = "auto",
 }
@@ -68,6 +68,8 @@ local function initDB()
   db.version = db.version or 1
   db.settings, db.unlocked, db.characters = db.settings or {}, db.unlocked or {}, db.characters or {}
   db.recipes, db.craft = db.recipes or {}, db.craft or {}
+  if db.settings.scene == false then db.settings.style = "list" end -- from before there were three to choose from
+  db.settings.scene = nil
   for k, v in pairs(DEFAULTS) do if db.settings[k] == nil then db.settings[k] = v end end
   NS.db = db
 end

@@ -32,8 +32,12 @@ def atlas(name):
     if not m: return None
     im = art(int(sheets[m['UiTextureAtlasID']]['FileDataID']))
     return im and im.crop([int(m[k]) for k in ('CommittedLeft', 'CommittedTop', 'CommittedRight', 'CommittedBottom')])
+OURS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+@lru_cache(None)
+def own(name): return Image.open(os.path.join(OURS, 'Art', name + '.tga')).convert('RGBA')
 def picture(t):
     t = str(t)
+    if 'AddOns\\HearthSide\\Art\\' in t: return own(t.split('\\')[-1])
     if t.startswith('atlas:'): return atlas(t[6:])
     i = files.get(t.replace('\\', '/').lower()); return art(i) if i else None
 
@@ -94,7 +98,7 @@ class Painter:
         if im is None:
             if o.atlas or o.texture: self.found.append('no art: %s' % (o.atlas or o.texture))
             return
-        if o.coord: l, r, t, bt = (o.coord[i] for i in (1, 2, 3, 4)); im = im.crop((int(l * im.width), int(t * im.height), int(r * im.width), int(bt * im.height)))
+        if o.coord: l, r, t, bt = (o.coord[i] for i in (1, 2, 3, 4)); im = im.crop((int(min(l, r) * im.width), int(t * im.height), int(max(l, r) * im.width), int(bt * im.height))); im = im.transpose(Image.FLIP_LEFT_RIGHT) if l > r else im
         if o.tint: im = Image.merge('RGBA', [ch.point(lambda v, k=k: int(v * k)) for ch, k in zip(im.split(), [o.tint[1], o.tint[2], o.tint[3], 1])])
         if o.round:
             m = Image.new('L', im.size); ImageDraw.Draw(m).ellipse((0, 0) + im.size, fill=255); im = im.copy(); im.putalpha(m)
@@ -178,6 +182,7 @@ def client(extra=''):
 W, GA = 'HearthSideWindow', 'HearthSideGathering'
 c = client()
 c('slash(""); run(1)'); shot(c, [W], 'alts')
+for i in range(24 if 'move' in ONLY else 0): c('run(.1)'); shot(c, [W], 'move%02d' % i)
 c('NS.UI.Open("inventory"); run(1)'); shot(c, [W], 'inventory')
 c('NS.db.characters.A6.hidden=true; NS.UI.Open("settings"); run(1)'); shot(c, [W], 'settings'); c('NS.db.characters.A6.hidden=nil')
 c('NS.db.characters.A1.gear={}; for i=1,18 do if i~=7 and i~=2 then NS.db.characters.A1.gear[i]=({"item:935","item:1482","item:2092"})[i%3+1] end end; NS.db.characters.A1.todo={"Buy arrows for the hunt","Pick up the Mithril quest"}; NS.UI.OpenCharacter("A1"); run(1)'); shot(c, [W], 'gear')
@@ -185,9 +190,10 @@ c('NS.UI.Open("bags","A1"); run(1)'); shot(c, [W], 'bags')
 c('''local r={}; for id in pairs(RECIPES) do if id>600 then r[id]=true; NS.Crafts.Learn(id,197) end end; NS.me.professions[197].scanned=1; NS.me.professions[197].recipes={}
 for id in pairs(r) do NS.me.professions[197].recipes[id]=RECIPES[id].name end; NS.Crafts.Add(NS.guid,2389,30); NS.Crafts.Add(NS.guid,7418,3); NS.Crafts.Add(NS.guid,3915,4); NS.db.characters.A1.bags.items[2320]=30; NS.db.settings.farmList=true; NS.UI.Open("crafts",NS.guid); run(1)'''); shot(c, [W], 'crafts')
 c('NS.UI.Open("tocraft"); run(1)'); shot(c, [W, 'HearthSideFarmList'], 'tocraft'); c('NS.db.settings.farmList=false; NS.Changed(); run(1)')
+c('NS.db.settings.style="models"; NS.Changed(); NS.UI.Open("alts"); run(1)'); shot(c, [W], 'models'); c('NS.db.settings.style="figures"; NS.Changed()')
 c('NS.UI.win:Hide(); slash("camp"); run(5)'); shot(c, [GA], 'gathering')
 c('openMailbox(); run(3); NS.Mail.SetTarget("A2"); for i,s in ipairs(NS.Mail.Stacks()) do if i<4 then NS.Mail.Select(s,i==1 and 3 or nil) end end; NS.Crafts.Add("A2",3915,1); NS.Changed(); run(1)'); shot(c, ['MailFrame', GA], 'mailbox')
 c('closeMailbox(); NS.db.settings.spot="inn"; slash("camp"); slash("camp"); NS.Changed(); run(5)'); shot(c, [GA], 'inn')
 c('NS.db.settings.spot="campfire"; NS.Changed(); run(5)'); shot(c, [GA], 'campfire')
-c('NS.db.settings.scene=false; openMailbox()'); shot(c, ['MailFrame', GA], 'list')
-c('closeMailbox(); NS.db.settings.scene=true'); c('NS.me.todo={"Train at level 42","Sell the ore"}; NS.UI.ShowNotices()'); shot(c, ['HearthSideNotes'], 'notes')
+c('NS.db.settings.style="list"; openMailbox()'); shot(c, ['MailFrame', GA], 'list')
+c('closeMailbox(); NS.db.settings.style="figures"'); c('NS.me.todo={"Train at level 42","Sell the ore"}; NS.UI.ShowNotices()'); shot(c, ['HearthSideNotes'], 'notes')

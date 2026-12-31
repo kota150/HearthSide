@@ -4,9 +4,9 @@ local _, NS = ...
 local W, Mail = NS.W, NS.Mail
 local G = { awake = {}, page = 1 }
 NS.Gathering = G
-local WIDTH, SCENE_H, DOCK_H, TOP, FOOT, MAIL_H = 560, 236, 216, 60, 30, 158
+local WIDTH, SCENE_H, DOCK_H, TOP, FOOT, MAIL_H = 560, 236, 228, 60, 30, 158
 local PER_PAGE = 6
-local win, host, scene, slots, props, view = nil, nil, nil, {}, {}, { height = 1.15, distance = 9, fov = 0.9 }
+local win, host, scene, slots, folk, props, view = nil, nil, nil, {}, {}, {}, { height = 1.15, distance = 9, fov = 0.9 }
 -- The scene has two homes: the Alts tab, and a window of its own (which is also where mail is sent from).
 local function mailing() return Mail.open and win ~= nil and win:IsShown() or false end
 
@@ -101,12 +101,15 @@ local function pose(slot)
   play(slot, asleep and SLEEP or STAND)
 end
 local function emote(slot, anim)
+  if slot.figure then NS.Figures.Cheer(slot, anim == CHEER and 2.4 or 0.8); return end
   if not slot.loaded or not NS.db.settings.animate then return end
   local guid = slot.guid
   play(slot, anim)
   C_Timer.After(2.6, function() if slot.guid == guid then pose(slot) end end)
 end
-local function slotOf(guid) for _, s in ipairs(slots) do if s.guid == guid and s:IsShown() then return s end end end
+local function slotOf(guid)
+  for _, set in ipairs({ slots, folk }) do for _, s in ipairs(set) do if s.guid == guid and s:IsShown() then return s end end end
+end
 
 -- Puts a character's model on an actor. Returns false if the game can't.
 local function dress(slot, guid, c)
@@ -160,7 +163,8 @@ end
 
 local function setSpot(spot, faction)
   local shape = host.stage:GetWidth() / host.stage:GetHeight()
-  local key = spot.key .. faction .. math.floor(shape * 100)
+  local drawn = NS.db.settings.style == "figures"
+  local key = spot.key .. faction .. NS.db.settings.style .. math.floor(shape * 100)
   if G.shown == key then return end
   G.shown = key
   -- Trim the picture so the ground is under everyone's feet: the atlas says which part of its file it is, and the crop
@@ -185,7 +189,9 @@ local function setSpot(spot, faction)
       local file = type(p[1]) == "table" and (p[1][faction] or p[1].Alliance) or p[1]
       props[i] = props[i] or scene:CreateActor(nil, "ModelSceneActorTemplate")
       props[i]:SetModelByFileID(file); props[i]:SetScale(p[4]); props[i]:SetYaw(p[5] or 0)
-      props[i]:SetPosition(p[2] / p[4], p[3] / p[4], 0) -- an actor's position is measured in its own scale
+      -- The little people need the front of the scene to run around in, so the fire moves back.
+      local x = drawn and math.min(p[2], -1) or p[2]
+      props[i]:SetPosition(x / p[4], p[3] / p[4], 0) -- an actor's position is measured in its own scale
       props[i]:Show()
     elseif props[i] then props[i]:Hide() end
   end
@@ -253,7 +259,7 @@ local function makeSlot(i)
   s.shadow = host.under:CreateTexture(nil, "ARTWORK"); s.shadow:SetAtlas("scoreboard-charactermodels-shadow")
   s.ring = host.under:CreateTexture(nil, "OVERLAY"); s.ring:SetAtlas("charactercreate-ring-select"); s.ring:Hide()
   s.name = W.Text(s, "GameFontNormalSmall", "CENTER"); s.sub = W.Text(s, "GameFontHighlightSmall", "CENTER")
-  s.name:SetWordWrap(false); s.name:SetWidth(98)
+  s.name:SetWidth(98)
   s.sub:SetPoint("BOTTOM", s, "TOP", 0, 1); s.name:SetPoint("BOTTOM", s.sub, "TOP", 0, 1)
   s.signs = signIcons(s, 18)
   s.face = s:CreateTexture(nil, "ARTWORK"); s.face:SetSize(44, 44); s.face:SetPoint("CENTER"); s.face:Hide()
@@ -266,14 +272,56 @@ local function makeSlot(i)
 end
 local slotPool = W.Pool(makeSlot)
 
+-- The little drawn characters, on the same ground as the models.
+local folkPool = W.Pool(function(i)
+  local s = CreateFrame("Button", nil, host.crowd)
+  s.name = W.Text(s, "GameFontNormalSmall", "CENTER"); s.name:SetPoint("BOTTOM", s, "TOP", 0, 2)
+  s.signs = signIcons(s, 16)
+  s:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  s:SetScript("OnClick", function(self, button) if button == "RightButton" then NS.UI.Menu(self, self.guid) else clicked(self.guid) end end)
+  s:SetScript("OnReceiveDrag", function(self) dropped(self.guid) end)
+  W.Tooltip(s, tooltip)
+  -- They stop and smile while you point at them, so they're easy to click.
+  s:HookScript("OnEnter", function(self) NS.Figures.Hold(self, true) end)
+  s:HookScript("OnLeave", function(self) NS.Figures.Hold(self, false) end)
+  s:HookScript("OnHide", function(self) NS.Figures.Hold(self, false) end)
+  folk[i] = s
+  return s
+end)
+-- First name above the surname, so a long one doesn't run into its neighbour's.
+local function label(c, guid)
+  local first, last = c.name:match("^(%S+)%s+(.+)$")
+  return NS.Colored(c, (first or c.name) .. (guid == NS.guid and " (you)" or "")) .. (last and "\n" .. NS.Colored(c, last) or "")
+end
+local function drawFolk(cast, first)
+  local people = {}
+  for i = 1, PER_PAGE do
+    local guid = cast[first + i]
+    local c = guid and NS.db.characters[guid]
+    if c then
+      local signs = NS.Signs(c, guid)
+      local s = folkPool(i)
+      s.guid = guid
+      s.name:SetText(label(c, guid))
+      people[i] = { guid = guid, c = c, asleep = signs.asleep and guid ~= NS.guid and not G.awake[guid] or false, chosen = mailing() and Mail.target == guid }
+      s.asleep = people[i].asleep
+      s.signs.Update({ mail = signs.mail, red = signs.red, bags = signs.bags }, function(t, k, total) t:SetPoint("BOTTOM", s.name, "TOP", (k - (total + 1) / 2) * 18, 1) end)
+    end
+  end
+  folkPool.Hide(#people)
+  local far = 2.1
+  local wide = host.stage:GetWidth() / 2 / (focal() / (view.distance - far)) -- how much fits where they're nearest
+  NS.Figures.Show(host.crowd, people, PLACES, folkPool, project, { y = wide - 0.6, near = -0.4, far = far })
+end
 local function drawScene(cast)
   local me = NS.me
   setSpot(G.Spot(), me.faction == "Horde" and "Horde" or "Alliance")
   local size = host:GetWidth() .. "x" .. host:GetHeight()
   if view.aimed ~= size then aim(); view.aimed = size end
-  local first, names = (G.page - 1) * PER_PAGE, {}
-  for i = 1, PER_PAGE do local c = NS.db.characters[cast[first + i] or ""]; if c then local n = NS.FirstName(c); names[n] = (names[n] or 0) + 1 end end
-  local n = 0
+  local first = (G.page - 1) * PER_PAGE
+  local n, drawn = 0, NS.db.settings.style == "figures"
+  host.crowd:SetShown(drawn)
+  if drawn then drawFolk(cast, first); cast = {} else folkPool.Hide(0) end
   for i = 1, PER_PAGE do
     local guid = cast[first + i]
     local c = guid and NS.db.characters[guid]
@@ -296,13 +344,11 @@ local function drawScene(cast)
       local px, bottom = project(x, y, 0)
       local _, top = project(x, y, tall)
       local h = math.max(40, top - bottom)
-      s:ClearAllPoints(); s:SetPoint("BOTTOM", host, "BOTTOMLEFT", px, bottom); s:SetSize(math.min(84, h * 0.62), math.min(h, host:GetHeight() - bottom - 56))
+      s:ClearAllPoints(); s:SetPoint("BOTTOM", host, "BOTTOMLEFT", px, bottom); s:SetSize(math.min(84, h * 0.62), math.min(h, host:GetHeight() - bottom - 68))
       s.shadow:ClearAllPoints(); s.shadow:SetPoint("CENTER", host, "BOTTOMLEFT", px, bottom); s.shadow:SetSize(72, 24); s.shadow:Show()
       s.ring:ClearAllPoints(); s.ring:SetPoint("CENTER", host, "BOTTOMLEFT", px, bottom); s.ring:SetSize(84, 30)
       s.ring:SetShown(mailing() and Mail.target == guid or false)
-      local label = NS.FirstName(c)
-      if names[label] > 1 then local last = c.name:match("%s(%S)"); label = label .. (last and " " .. last .. "." or "") end
-      s.name:SetText(NS.Colored(c, label .. (guid == NS.guid and " (you)" or "")))
+      s.name:SetText(label(c, guid))
       s.sub:SetText(c.itemLevel and "Item level " .. c.itemLevel or "Level " .. (c.level or "?"))
       s.signs.Update(NS.Signs(c, guid), function(t, k, total) t:SetPoint("BOTTOM", s.name, "TOP", (k - (total + 1) / 2) * 20, 2) end)
     end
@@ -319,7 +365,6 @@ local function drawList(cast)
     local r = listPool(i)
     r.guid = guid
     r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -(i - 1) * 24); r:SetPoint("RIGHT")
-    W.Portrait(r.face, c)
     r.name:SetText(NS.Colored(c) .. (guid == NS.guid and " (you)" or ""))
     r.info:SetText("Level " .. (c.level or "?") .. (c.itemLevel and ", item level " .. c.itemLevel or ""))
     r.chosen:SetShown(mailing() and Mail.target == guid or false)
@@ -333,8 +378,7 @@ local function makeRow()
   r:SetHeight(24); r:RegisterForClicks("LeftButtonUp")
   r:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
   r.chosen = r:CreateTexture(nil, "BACKGROUND"); r.chosen:SetAllPoints(); r.chosen:SetColorTexture(1, 0.82, 0, 0.22)
-  r.face = r:CreateTexture(nil, "ARTWORK"); r.face:SetSize(20, 20); r.face:SetPoint("LEFT", 6, 0)
-  r.name = W.Text(r, "GameFontNormal"); r.name:SetPoint("LEFT", 32, 0)
+  r.name = W.Text(r, "GameFontNormal"); r.name:SetPoint("LEFT", 10, 0)
   r.info = W.Text(r, "GameFontHighlightSmall"); r.info:SetPoint("LEFT", 250, 0)
   r.signs = signIcons(r, 16)
   r:SetScript("OnClick", function(self) clicked(self.guid) end)
@@ -416,7 +460,9 @@ local function buildHost()
   host.under = CreateFrame("Frame", nil, host.stage); host.under:SetAllPoints()
   scene = CreateFrame("ModelScene", nil, host.stage); scene:SetAllPoints(); G.scene = scene
   host.over = CreateFrame("Frame", nil, host.stage); host.over:SetAllPoints()
+  host.crowd = CreateFrame("Frame", nil, host.stage); host.crowd:SetAllPoints()
   scene:SetScript("OnUpdate", function(_, elapsed)
+    if host.crowd:IsShown() then NS.Figures.Update(elapsed) end
     for _, s in ipairs(slots) do
       if s.loaded and s.actor:GetAlpha() < 1 then s.actor:SetAlpha(math.min(1, s.actor:GetAlpha() + elapsed * 3)) end
     end
@@ -443,7 +489,8 @@ local function settle(parent, inset, top, height)
   host:SetParent(parent); host:ClearAllPoints()
   host:SetPoint("TOPLEFT", inset, top); host:SetPoint("TOPRIGHT", -inset, top); host:SetHeight(height)
   local level = parent:GetFrameLevel() + 1
-  host:SetFrameLevel(level); host.stage:SetFrameLevel(level + 1); host.under:SetFrameLevel(level + 2); scene:SetFrameLevel(level + 3); host.over:SetFrameLevel(level + 6)
+  host:SetFrameLevel(level); host.stage:SetFrameLevel(level + 1); host.under:SetFrameLevel(level + 2); scene:SetFrameLevel(level + 3); host.over:SetFrameLevel(level + 6); host.crowd:SetFrameLevel(level + 8)
+  host.next:SetFrameLevel(level + 30); host.prev:SetFrameLevel(level + 30)
   for _, s in ipairs(slots) do s:SetFrameLevel(level + 7) end
   host:Show()
 end
@@ -470,7 +517,7 @@ end
 -- Draws the characters wherever the scene is now.
 function G.Draw()
   local cast = G.Cast()
-  local scenic = NS.db.settings.scene
+  local scenic = NS.db.settings.style ~= "list"
   local pages = scenic and math.max(1, math.ceil(#cast / PER_PAGE)) or 1
   G.page = math.max(1, math.min(G.page, pages))
   host.prev:SetShown(pages > 1); host.next:SetShown(pages > 1); host.pages:SetShown(pages > 1)
@@ -482,7 +529,7 @@ function G.Draw()
 end
 -- For the Alts tab: puts the scene across the top of the page and returns the height it takes, or 0 when it isn't there.
 function G.Dock(page)
-  if not NS.db.settings.altsScene or not NS.db.settings.scene or G.IsOpen() then
+  if not NS.db.settings.altsScene or NS.db.settings.style == "list" or G.IsOpen() then
     if host and host.home == page then host:Hide(); host.home = nil end
     return 0
   end
@@ -497,7 +544,7 @@ function G.Refresh()
   win:SetHeight(TOP + SCENE_H + (Mail.open and MAIL_H + 14 or FOOT))
   mailBox:SetShown(Mail.open or false)
   win.foot:SetShown(not Mail.open)
-  win.foot:SetText(NS.db.settings.scene and G.Spot().name or "")
+  win.foot:SetText(NS.db.settings.style ~= "list" and G.Spot().name or "")
   local cast = G.Draw()
   win.hint:SetText(#cast < 2 and "Log in to your other characters once and they'll join you here."
     or Mail.open and "1. Click a character, or drop an item on one" or "Click a character to see its gear, bags and bank")

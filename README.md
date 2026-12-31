@@ -1,6 +1,6 @@
 # HearthSide
 
-<img src="docs/logo/hearthside-logo-400.png" width="160" alt="Four travellers around a campfire">
+<img src="docs/logo/hearthside-icon.png" width="160" alt="Hooded travellers around a campfire">
 
 All your characters in one window, a campfire where they gather, and mail to any of them in a few clicks. For **WoW Forever**.
 
@@ -27,7 +27,7 @@ Signs show who needs you: **asleep** is fully rested, an **envelope** is mail wa
 
 The newest spot is used unless you pick one in Settings. Spots stay unlocked for good.
 
-The game can't draw a character that's logged out, so your alts are played by stand-ins of the same race, gender and usually class. You are drawn as yourself.
+Everyone is a little drawn character with the look of its race and class, wandering about the scene. Point at one and it stops for you. Settings has two other choices: **3D models** (stand-ins of the same race and gender, because the game can't draw a character that's logged out) or **just a list**.
 
 ## Quick mail
 At a mailbox the Gathering opens beside the mail window (or click the **Alts** tab on it):
@@ -64,7 +64,7 @@ python3 -m venv .venv && .venv/bin/pip install lupa pillow
 .venv/bin/python tests/run_tests.py                 # plays the addon in a simulated client
 .venv/bin/python tests/render.py OUTDIR CACHE       # draws every window (see the top of the file for CACHE)
 python3 tools/check_api.py wow-ui-source/Interface/AddOns   # needs luajit; checks every game function used exists
-python3 tools/make_logo.py                         # redraws the logo
+python3 tools/make_figures.py                      # redraws the little characters
 python3 tools/make_data.py BUILD CACHE              # rebuilds RecipeData.lua and StandIns.lua for a new game build
 ```
 Gathering spots are a table at the top of `Gathering.lua`. Public domain (Unlicense).

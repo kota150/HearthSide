@@ -11,8 +11,8 @@ def lacks(text, part): assert part not in text, '%r in %r' % (part, text)
 def alt(guid, first, last='Ironwood', level=20, cls='ROGUE', race='Gnome', extra=''):
     return '''NS.db.characters[%r]={name=%r,class=%r,race=%r,raceID=7,sex=2,level=%d,faction="Alliance",ruleset="Normal",gold=1000,itemLevel=20,seen=NS.Now()-86400,
       rested={percent=10,inInn=true,seen=NS.Now()},bags={items={[2589]=7},seen=NS.Now()},freeSlots=20}; do local c=NS.db.characters[%r]; %s end NS.Changed(); run(.2);''' % (guid, first + ' ' + last, cls, race, level, guid, extra)
-CAST = ('S={}; function slotFor(g) for _,f in ipairs(frames) do if f.actor and f.guid==g and f:IsVisible() then return f end end end;'
-        'function who() local t={}; for _,f in ipairs(frames) do if f.actor and f.guid and f:IsVisible() then t[#t+1]=f.guid end end return table.concat(t," ") end;'
+CAST = ('S={}; function slotFor(g) for _,f in ipairs(frames) do if (f.actor or rawget(f,"figure")) and f.guid==g and f:IsVisible() then return f end end end;'
+        'function who() local t={}; for _,f in ipairs(frames) do if (f.actor or rawget(f,"figure")) and f.guid and f:IsVisible() then t[#t+1]=f.guid end end return table.concat(t," ") end;'
         'function texts() local t={}; local function go(o) if not o.shown then return end if o.kind=="FontString" and o.text then t[#t+1]=o.text end for _,k in ipairs(o.kids) do go(k) end end;'
         ' for _,n in ipairs({"HearthSideWindow","HearthSideGathering","HearthSideNotes","HearthSideFarmList"}) do if _G[n] then go(_G[n]) end end return table.concat(t,"\\n") end;'
         'function button(label) for i=#frames,1,-1 do local f=frames[i]; if f:IsVisible() and rawget(f,"Text") and f.Text.text==label then return f end end end;'
@@ -30,7 +30,7 @@ def same_first_name_stays_separate():
     c = client(); c.reload('ME={guid="Player-1-02",first="Anna",last="Fairweather",class="ROGUE",race="Gnome",sex=2,level=20}'); c(CAST)
     eq(c.get('#NS.Characters()'), 2)
     c('slash(""); run(1)'); t = c.get('texts()'); has(t, 'Anna Ironwood'); has(t, 'Anna Fairweather'); has(t, 'Level 42 Mage'); has(t, 'Bank: never opened'); has(t, 'Total ')
-    c('slash("camp"); run(1)'); t = c.get('texts()'); has(t, 'Anna I.'); has(t, 'Anna F. (you)')
+    c('slash("camp"); run(1)'); t = c.get('texts()'); has(t, 'Anna|r\n|cff3fc7ebIronwood'); has(t, 'Anna (you)|r\n|cfffff468Fairweather')
 
 @test
 def bags_bank_and_last_bank_bag():
@@ -156,7 +156,7 @@ def signs():
                alt('P-b', 'Bags', extra='c.freeSlots=2'), alt('P-x', 'Max', level=60, extra='c.rested.percent=100'))
     sign = lambda g, k: bool(c.get('NS.Signs(NS.db.characters["%s"],"%s").%s' % (g, g, k)))
     eq([sign('P-r', 'asleep'), sign('P-x', 'asleep'), sign('P-m', 'red'), sign('P-l', 'red'), sign('P-l', 'mail'), sign('P-b', 'bags')], [True, False, True, False, True, True])
-    c('slash("camp"); run(5)'); eq(c.get('slotFor("P-r").actor.anim'), 100); eq(c.get('slotFor("P-x").actor.anim'), 0)
+    c('NS.db.settings.style="models"; slash("camp"); run(5)'); eq(c.get('slotFor("P-r").actor.anim'), 100); eq(c.get('slotFor("P-x").actor.anim'), 0)
     c('slotFor("P-r"):Click(); run(4)'); eq(c.get('slotFor("P-r").actor.anim'), 0)  # woken, and it stays awake
     has(c.get('enter(slotFor("P-m"))'), 'expires in 2 days')
 
@@ -170,20 +170,20 @@ def spots_unlock_and_stay():
 
 @test
 def sending_cheers_and_alone_note():
-    c = client(BO); c('openMailbox(); run(2); slotFor("P-bo"):Click(); run(.1)'); eq(c.get('slotFor("P-bo").actor.anim'), 67); eq(c.get('slotFor("P-bo").ring.shown'), True)
+    c = client(BO); c('NS.db.settings.style="models"; openMailbox(); run(2); slotFor("P-bo"):Click(); run(.1)'); eq(c.get('slotFor("P-bo").actor.anim'), 67); eq(c.get('slotFor("P-bo").ring.shown'), True)
     c('run(3); grid(858):Click(); NS.Mail.Fill(); run(2); NS.Mail.Send(); run(.5)'); eq(c.get('slotFor("P-bo").actor.anim'), 68); eq(c.get('slotFor("P-bo").signs.mail.shown'), True)
     c = client(); c('slash("camp"); run(1)'); has(c.get('texts()'), 'Log in to your other characters once')
 
 @test
 def broken_models_and_plain_list():
-    c = client(BO, setup='BROKENMODELS=true'); c('slash("camp"); run(1)'); eq(c.get('slotFor("P-bo").face.shown'), True); c('slotFor("P-bo"):Click()'); eq(c.get('NS.UI.guid'), 'P-bo')
-    c = client(BO); c('NS.db.settings.scene=false; openMailbox()'); eq(c.get('MODELLOADS'), 0)
+    c = client(BO, setup='BROKENMODELS=true'); c('NS.db.settings.style="models"; slash("camp"); run(1)'); eq(c.get('slotFor("P-bo").face.shown'), True); c('slotFor("P-bo"):Click()'); eq(c.get('NS.UI.guid'), 'P-bo')
+    c = client(BO); c('NS.db.settings.style="list"; openMailbox()'); eq(c.get('MODELLOADS'), 0)
     c('for _,f in ipairs(frames) do if f:IsVisible() and rawget(f,"guid")=="P-bo" then f:Click() end end'); eq(c.get('NS.Mail.target'), 'P-bo')
-    c = client(BO); c('NS.db.settings.savedGear=true; NS.db.characters["P-bo"].sex=3; NS.db.characters["P-bo"].gear={[1]="item:935"}; slash("camp"); run(2)'); eq(c.get('slotFor("P-bo").actor.model'), 'unit7'); eq(c.get('slotFor("P-bo").actor.worn'), 1)
+    c = client(BO); c('NS.db.settings.savedGear=true; NS.db.settings.style="models"; NS.db.characters["P-bo"].sex=3; NS.db.characters["P-bo"].gear={[1]="item:935"}; slash("camp"); run(2)'); eq(c.get('slotFor("P-bo").actor.model'), 'unit7'); eq(c.get('slotFor("P-bo").actor.worn'), 1)
 
 @test
 def models_line_up_with_click_areas():
-    c = client(*[alt('P-%d' % i, 'Alt%s' % chr(65 + i)) for i in range(5)]); c('slash("camp"); run(1)'); eq(len(c.get('who()').split()), 6)
+    c = client(*[alt('P-%d' % i, 'Alt%s' % chr(65 + i)) for i in range(5)]); c('NS.db.settings.style="models"; slash("camp"); run(1)'); eq(len(c.get('who()').split()), 6)
     for g in c.get('who()').split():
         c('F=slotFor("%s"); A=F.actor; H=RECT(NS.Gathering.host); Q=RECT(F); PX,PY=NS.Gathering.scene:Project3DPointTo2D(A.x,A.y,0); S=RECT(NS.Gathering.scene)' % g)
         q, h, s = c.get('Q'), c.get('H'), c.get('S'); assert h[1] <= q[1] and q[3] <= h[3] and h[2] <= q[2] and q[4] <= h[4], 'outside the scene'
@@ -199,6 +199,35 @@ def the_scene_lives_on_the_alts_tab():
     c('NS.UI.Open("alts"); run(.5); HearthSideWindow:SetWidth(1000); run(.5)'); assert c.get('slotFor("P-bo")')
     c('NS.db.settings.altsScene=false; NS.Changed(); run(.5)'); eq(c.get('who()'), ''); assert c.get('button("The Gathering")')
 
+FOLK = 'function fig(g) return slotFor(g).figure end;'
+@test
+def little_people_wander_and_stay_in_the_scene():
+    c = client(*[alt('P-%d' % i, 'Alt%s' % chr(65 + i), race=r, cls=k) for i, (r, k) in enumerate((('Tauren', 'DRUID'), ('Gnome', 'MAGE'), ('Skyborne', 'PRIEST'), ('Scourge', 'WARLOCK'), ('Naga', 'TINKER')))])
+    c(FOLK + 'slash(""); run(.3); X0={}; for g in who():gmatch("%S+") do X0[g]=fig(g).y end'); eq(c.get('MODELLOADS') > 0, True)  # the furniture is still 3D
+    eq(len(c.get('who()').split()), 6)
+    c("""H=RECT(NS.Gathering.host); MOVED=0; FLIPS=0
+    for t=1,1200 do step(1/20); for g in who():gmatch("%S+") do local q=RECT(slotFor(g)); assert(q[1]>=H[1]-2 and q[3]<=H[3]+2 and q[2]>=H[2] and q[4]<=H[4], "wandered off: "..g) end end
+    for g,y in pairs(X0) do if math.abs(fig(g).y-y)>.2 then MOVED=MOVED+1 end end""")
+    assert c.get('MOVED') >= 4, c.get('MOVED')
+    c('P=slotFor("P-1"); P.scripts.OnEnter(P); local y=P.figure.y; run(5); assert(P.figure.y==y, "it ran away from the mouse"); P.scripts.OnLeave(P)')
+    c('NS.db.settings.animate=false; NS.Changed(); run(.3); local y=fig("P-0").y; run(20); assert(fig("P-0").y==y)')
+    c('n=#frames; for i=1,40 do NS.Changed(); run(.1) end'); eq(c.get('#frames'), c.get('n'))
+
+@test
+def little_people_sleep_wave_and_take_mail():
+    c = client(alt('P-r', 'Rest', extra='c.rested.percent=100'), BO); c(FOLK + 'openMailbox(); run(1)')
+    eq(c.get('fig("P-r").showing'), 'eyesShut'); eq(c.get('fig("P-r").z[1].shown'), True)
+    c('slotFor("P-r"):Click(); run(.3)'); eq(c.get('fig("P-r").showing'), 'eyesHappy'); eq(c.get('fig("P-r").ring.shown'), True); eq(c.get('fig("P-r").z[1].shown'), False)
+    c('slotFor("P-bo"):Click(); grid(858):Click(); NS.Mail.Fill(); run(2); NS.Mail.Send(); run(.5)'); eq(c.get('fig("P-bo").joy > 1'), True); eq(c.get('slotFor("P-bo").signs.mail.shown'), True)
+
+@test
+def three_looks():
+    c = client(BO); c('slash(""); run(.5)'); assert c.get('slotFor("P-bo").figure')
+    c('NS.db.settings.style="models"; NS.Changed(); run(1)'); assert c.get('slotFor("P-bo").actor'); eq(len(c.get('who()').split()), 2)
+    c('NS.db.settings.style="list"; NS.Changed(); run(1)'); eq(c.get('who()'), ''); has(c.get('texts()'), 'Bo Ironwood')
+    c('NS.db.settings.style="figures"; NS.Changed(); run(1)'); assert c.get('slotFor("P-bo").figure'); eq(len(c.get('who()').split()), 2)
+    c('NS.db.settings.style=nil; NS.db.settings.scene=false'); c.reload(); eq(c.get('NS.db.settings.style'), 'list')
+
 @test
 def the_camera_model_matches_the_game():
     # Measured in a screenshot at 1.2 pixels per unit: a character at y 1.15 stood 194 pixels right of centre.
@@ -207,7 +236,7 @@ def the_camera_model_matches_the_game():
 
 @test
 def the_scene_does_not_reload_models():
-    c = client(BO); c('slash("camp"); run(2)'); n = c.get('MODELLOADS'); c('for i=1,20 do NS.Changed(); run(.2) end'); eq(c.get('MODELLOADS'), n)
+    c = client(BO); c('NS.db.settings.style="models"; slash("camp"); run(2)'); n = c.get('MODELLOADS'); c('for i=1,20 do NS.Changed(); run(.2) end'); eq(c.get('MODELLOADS'), n)
     c('GEAR[1]=1482; fire("PLAYER_EQUIPMENT_CHANGED",1); run(1)'); eq(c.get('MODELLOADS'), n + 1)  # but new gear shows on you
 
 @test

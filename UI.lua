@@ -33,7 +33,7 @@ function pages.alts(p)
     if right then t:SetPoint("TOPRIGHT", -x, 0) else t:SetPoint("TOPLEFT", x, 0) end
     t:SetText(text)
   end
-  head("Character", 58, "LEFT"); head("Item level", 222, "CENTER"); head("Professions", 296, "LEFT"); head("Gold and bank", 32, "RIGHT", true)
+  head("Character", 20, "LEFT"); head("Item level", 222, "CENTER"); head("Professions", 296, "LEFT"); head("Gold and bank", 32, "RIGHT", true)
   local inset = W.Inset(body); inset:SetPoint("TOPLEFT", 0, -16); inset:SetPoint("BOTTOMRIGHT", 0, 30)
   local list = W.Scroll(inset); list:SetPoint("TOPLEFT", 6, -6); list:SetPoint("BOTTOMRIGHT", -24, 6)
   local tip = W.Text(p, "GameFontDisableSmall"); tip:SetPoint("BOTTOMLEFT", 6, 8); tip:SetText("Click a character for gear, bags and bank")
@@ -45,9 +45,8 @@ function pages.alts(p)
     r:SetHeight(ROW - 3); r:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     local bg = r:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(1, 1, 1, 0.05)
     r:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-    r.face = r:CreateTexture(nil, "ARTWORK"); r.face:SetSize(38, 38); r.face:SetPoint("LEFT", 5, 0)
-    r.name = W.Text(r, "GameFontNormal"); r.name:SetPoint("TOPLEFT", 50, -8); r.name:SetWidth(168); r.name:SetWordWrap(false)
-    r.info = W.Text(r, "GameFontDisableSmall"); r.info:SetPoint("TOPLEFT", 50, -25); r.info:SetWidth(172); r.info:SetWordWrap(false)
+    r.name = W.Text(r, "GameFontNormal"); r.name:SetPoint("TOPLEFT", 12, -8); r.name:SetWidth(206); r.name:SetWordWrap(false)
+    r.info = W.Text(r, "GameFontDisableSmall"); r.info:SetPoint("TOPLEFT", 12, -25); r.info:SetWidth(206); r.info:SetWordWrap(false)
     r.ilvl = W.Text(r, "GameFontHighlightLarge", "CENTER"); r.ilvl:SetPoint("LEFT", 214, 0); r.ilvl:SetWidth(60)
     r.none = W.Text(r, "GameFontDisableSmall"); r.none:SetPoint("LEFT", 290, 0); r.none:SetText("No professions")
     r.bars = {}
@@ -78,7 +77,6 @@ function pages.alts(p)
       local r = rows(i)
       r.guid = guid
       r:ClearAllPoints(); r:SetPoint("TOPLEFT", 0, -y); r:SetPoint("RIGHT"); y = y + ROW
-      W.Portrait(r.face, c)
       r.name:SetText(NS.Colored(c)); r.info:SetText(("Level %d %s, %s"):format(c.level or 0, NS.ClassName(c), guid == NS.guid and "you" or NS.Age(c.seen)))
       r.ilvl:SetText(c.itemLevel or "-")
       local profs, main = NS.Professions(c), 0
@@ -332,10 +330,17 @@ function pages.settings(p)
   check("Open the Gathering at mailboxes", "mailPanel")
   check("Minimap button", "minimap", function() UI.PlaceMinimap() end)
   y = y - 8; title("The Gathering", 14, y); y = y - 20
-  check("Draw the scene (off: a plain list)", "scene")
+  local looks = {}
+  for _, look in ipairs({ { "figures", "Little drawn characters" }, { "models", "3D models" }, { "list", "No characters, just a list" } }) do
+    local b = CreateFrame("CheckButton", nil, inset, "UIRadioButtonTemplate"); b:SetPoint("TOPLEFT", 17, y - 5); y = y - 24
+    b.label = W.Text(b, "GameFontHighlight"); b.label:SetPoint("LEFT", b, "RIGHT", 9, 0); b.label:SetText(look[2])
+    b:SetScript("OnClick", function() s.style = look[1]; NS.Sound("IG_MAINMENU_OPTION_CHECKBOX_ON"); NS.Changed(); UI.Refresh() end)
+    b.key = look[1]; looks[#looks + 1] = b
+  end
+  y = y - 4
   check("Show it on the Alts tab", "altsScene")
   check("Animate the characters", "animate", function() NS.Fire("ANIMATE") end)
-  check("Try to dress alts in their own gear", "savedGear")
+  check("3D models: try alts' own gear", "savedGear")
   local exp = W.Text(inset, "GameFontDisableSmall"); exp:SetPoint("TOPLEFT", 44, y + 2); exp:SetWidth(270)
   exp:SetText("Experimental: borrows your current character's face, and only for alts of the same gender.")
   y = y - 34
@@ -366,6 +371,7 @@ function pages.settings(p)
   end)
   return function()
     for _, b in ipairs(checks) do b.Refresh() end
+    for _, b in ipairs(looks) do b:SetChecked(s.style == b.key) end
     scale:SetText(math.floor(s.scale * 100 + 0.5) .. "%")
     for i, b in ipairs(radios) do
       local spot = G.SPOTS[i - 1]
@@ -385,7 +391,7 @@ end
 
 -- The window ----------------------------------------------------------------------------------------------------------------------------------------
 local made = {}
-local WIDE, HIGH = 700, 600 -- the smallest it goes: room for the Gathering and a few characters
+local WIDE, HIGH = 700, 612 -- the smallest it goes: room for the Gathering and a few characters
 local function build()
   win = CreateFrame("Frame", "HearthSideWindow", UIParent, "PortraitFrameTemplate")
   UI.win = win

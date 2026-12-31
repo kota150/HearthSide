@@ -11,12 +11,14 @@
 Core.lua
 RecipeData.lua
 StandIns.lua
+FigureData.lua
 Scan.lua
 Gear.lua
 Tooltip.lua
 Mail.lua
 Crafts.lua
 Widgets.lua
+Figures.lua
 Gathering.lua
 UI.lua
 CraftUI.lua
