@@ -1,0 +1,63 @@
+# Publishes the versions waiting on the release/* branches, one each morning at 6:00 AM Central.
+# To hold one back: disable this workflow on the Actions tab, or delete its release/ branch.
+# Each run: picks the first version that is due and not tagged yet, waits for 6:00, merges its branch into main, runs the
+# tests, and only if they pass pushes main and the tag, then starts "Package and release" on that tag.
+name: Scheduled release
+on:
+  schedule: # GitHub often starts these late, so they begin early and wait. The second is a spare.
+    - cron: "7 11 1-6 1 *"
+    - cron: "41 11 1-6 1 *"
+  workflow_dispatch: # a rehearsal: merges and tests every waiting version, and publishes nothing
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: scheduled-release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PLAN: |
+        2027-01-01 0.4.0
+        2027-01-02 0.5.0
+        2027-01-03 0.6.0
+        2027-01-04 0.7.0
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - run: pip install --quiet lupa==2.9
+      - name: Rehearse
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          while read -r day version; do
+            [ -n "$version" ] || continue
+            if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then echo "v$version is already out"; continue; fi
+            git merge --no-edit "origin/release/$version"
+            grep -q "^## \[$version\] - $day$" CHANGELOG.md
+            python tests/run_tests.py | tail -1
+            echo "v$version is ready for $day"
+          done <<< "$PLAN"
+      - name: Release
+        if: github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          today=$(TZ=America/Chicago date +%F); pick=""
+          while read -r day version; do
+            [ -n "$version" ] || continue
+            if [[ -z "$pick" && ! "$day" > "$today" ]] && ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then pick=$version; fi
+          done <<< "$PLAN"
+          if [ -z "$pick" ]; then echo "Nothing is due."; exit 0; fi
+          wait=$(( $(TZ=America/Chicago date -d "$today 06:00" +%s) - $(date +%s) ))
+          if [ "$wait" -gt 0 ]; then echo "Waiting $wait seconds for 6:00 AM"; sleep "$wait"; fi
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --ff-only origin main
+          git fetch origin "release/$pick"
+          git merge --no-edit "origin/release/$pick"
+          grep -q "^## \[$pick\]" CHANGELOG.md
+          python tests/run_tests.py
+          git tag "v$pick"
+          git push --atomic origin main "v$pick"
+          gh workflow run release.yml --ref "v$pick"

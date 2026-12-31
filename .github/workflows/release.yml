@@ -7,6 +7,7 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch: # run on a version tag; the scheduled releases use this
 
 permissions:
   contents: write
