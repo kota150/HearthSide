@@ -1,6 +1,6 @@
 """Turns painted sheets into game textures: python3 tools/make_sheets.py (needs Pillow and numpy).
 Reads  Art/fantasy-adventurers-<race>-<male|female>.png  (3 x 3 on a transparent background, facing right, in the order of
-CLASSES below) and writes a 512 x 512 TGA beside each, plus FigureSheets.lua. Races without a sheet keep the drawn figures."""
+CLASSES below) and writes two TGAs beside each (512 for the scene, 1024 for the Gear page), plus FigureSheets.lua. Races without a sheet keep the drawn figures."""
 import glob, os, re, sys
 import numpy as np
 from PIL import Image
@@ -22,11 +22,11 @@ for path in sorted(glob.glob(os.path.join(ROOT, 'Art/fantasy-adventurers-*.png')
         rows, cols = np.nonzero(c.any(1))[0], np.nonzero(c.any(0))[0]; top, bottom, left, right = rows[0], rows[-1] + 1, cols[0], cols[-1] + 1
         feet = np.nonzero(c[bottom - (bottom - top) // 14:bottom].any(0))[0]; middle = (feet[0] + feet[-1] + 1) / 2  # stands on its feet, whatever it's holding
         found.append((x0 + middle, y0 + bottom, max(middle - left, right - middle), bottom - top))
-    side = max(max(2 * f[2], f[3]) for f in found); k = (CELL - 2 * MARGIN) / side; sheet = Image.new('RGBA', (512, 512))
+    side = max(max(2 * f[2], f[3]) for f in found); k = (CELL - 2 * MARGIN) / side; sheets = [Image.new('RGBA', (512 * z, 512 * z)) for z in (1, 2)]
     for i, (mx, by, _, _) in enumerate(found):  # one scale for the whole sheet
         r = CELL / k; box = (mx - r / 2, by + MARGIN / k - r, mx + r / 2, by + MARGIN / k); b = [round(v) for v in box]
-        sheet.paste(im.crop(b).resize((CELL, CELL), Image.LANCZOS), (i % 3 * CELL, i // 3 * CELL))
-    name = race + m[2].capitalize(); sheet.save(os.path.join(ROOT, 'Art', name + '.tga'))
+        for z, sheet in enumerate(sheets, 1): sheet.paste(im.crop(b).resize((CELL * z, CELL * z), Image.LANCZOS), (i % 3 * CELL * z, i // 3 * CELL * z))
+    name = race + m[2].capitalize(); [s.save(os.path.join(ROOT, 'Art', name + end + '.tga')) for s, end in zip(sheets, ('', 'Big'))]
     out[race + ('2' if m[2] == 'male' else '3')] = (name, max(f[3] for f in found) * k / CELL)
     print(name, 'scale %.2f' % k)
 with open(os.path.join(ROOT, 'FigureSheets.lua'), 'w') as o:

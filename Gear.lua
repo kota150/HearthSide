@@ -11,6 +11,13 @@ Gear.OPTIONAL = { [4] = true, [19] = true }
 Gear.NAMES = { "HEADSLOT", "NECKSLOT", "SHOULDERSLOT", "SHIRTSLOT", "CHESTSLOT", "WAISTSLOT", "LEGSSLOT", "FEETSLOT", "WRISTSLOT", "HANDSSLOT",
   "FINGER0SLOT", "FINGER1SLOT", "TRINKET0SLOT", "TRINKET1SLOT", "BACKSLOT", "MAINHANDSLOT", "SECONDARYHANDSLOT", "RANGEDSLOT", "TABARDSLOT" }
 
+-- A two-handed weapon leaves the off hand empty on purpose.
+function Gear.TwoHanded(c)
+  local weapon = c.gear and c.gear[16]; if not weapon then return false end
+  local _, _, _, where = C_Item.GetItemInfoInstant(weapon)
+  return where == "INVTYPE_2HWEAPON"
+end
+
 function Gear.Scan()
   local c = NS.me; if not c then return end
   local gear, waiting = {}, false

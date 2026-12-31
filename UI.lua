@@ -211,6 +211,7 @@ end
 function pages.gear(p)
   local left = W.Inset(p); left:SetPoint("TOPLEFT", 0, 4); left:SetPoint("BOTTOMRIGHT", -250, 4)
   local model = CreateFrame("PlayerModel", nil, left); model:SetPoint("TOPLEFT", 56, -8); model:SetPoint("BOTTOMRIGHT", -56, 58)
+  local figure = NS.Figures.Portrait(left)
   local slots = {}
   local function slot(id, point, x, y)
     local b = W.ItemButton(left, 36)
@@ -260,14 +261,18 @@ function pages.gear(p)
 
   return function()
     local c = NS.db.characters[UI.guid]
+    local both = Gear.TwoHanded(c)
     for id, b in pairs(slots) do
       local item = c.gear and c.gear[id]
       b:Put(item)
-      b.gap:SetShown(c.gear ~= nil and not item and not Gear.OPTIONAL[id])
+      b.gap:SetShown(c.gear ~= nil and not item and not Gear.OPTIONAL[id] and not (id == 17 and both))
       if not item then b:SetItemButtonTexture("Interface\\PaperDoll\\UI-Backpack-EmptySlot") end
     end
     local look = UI.guid .. (UI.guid == NS.guid and tostring(c.gearSeen) or "")
-    if model.look ~= look then
+    local solid = NS.db.settings.style == "models"
+    model:SetShown(solid)
+    if solid then figure:Hide() else figure:Put(c) end
+    if solid and model.look ~= look then
       model.look = look
       model:ClearModel()
       if UI.guid == NS.guid then model:SetUnit("player")

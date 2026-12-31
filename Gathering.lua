@@ -275,8 +275,12 @@ local slotPool = W.Pool(makeSlot)
 -- The little drawn characters, on the same ground as the models.
 local folkPool = W.Pool(function(i)
   local s = CreateFrame("Button", nil, host.crowd)
-  s.name = W.Text(s, "GameFontNormalSmall", "CENTER"); s.name:SetPoint("BOTTOM", s, "TOP", 0, 2)
-  s.signs = signIcons(s, 16)
+  -- Names and signs have a layer of their own, so nobody walks in front of them.
+  s.tag = CreateFrame("Frame", nil, host.crowd); s.tag:SetAllPoints(s)
+  s:SetScript("OnShow", function() s.tag:Show() end)
+  s:HookScript("OnHide", function() s.tag:Hide() end)
+  s.name = W.Text(s.tag, "GameFontNormalSmall", "CENTER"); s.name:SetPoint("BOTTOM", s, "TOP", 0, 2)
+  s.signs = signIcons(s.tag, 16)
   s:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   s:SetScript("OnClick", function(self, button) if button == "RightButton" then NS.UI.Menu(self, self.guid) else clicked(self.guid) end end)
   s:SetScript("OnReceiveDrag", function(self) dropped(self.guid) end)
@@ -302,7 +306,7 @@ local function drawFolk(cast, first)
       local signs = NS.Signs(c, guid)
       local s = folkPool(i)
       s.guid = guid
-      s.name:SetText(label(c, guid))
+      s.name:SetText(label(c, guid)); s.tag:SetFrameLevel(host.crowd:GetFrameLevel() + 18)
       people[i] = { guid = guid, c = c, asleep = signs.asleep and guid ~= NS.guid and not G.awake[guid] or false, chosen = mailing() and Mail.target == guid }
       s.asleep = people[i].asleep
       s.signs.Update({ mail = signs.mail, red = signs.red, bags = signs.bags }, function(t, k, total) t:SetPoint("BOTTOM", s.name, "TOP", (k - (total + 1) / 2) * 18, 1) end)
@@ -311,7 +315,14 @@ local function drawFolk(cast, first)
   folkPool.Hide(#people)
   local far = 2.1
   local wide = host.stage:GetWidth() / 2 / (focal() / (view.distance - far)) -- how much fits where they're nearest
-  NS.Figures.Show(host.crowd, people, PLACES, folkPool, project, { y = wide - 0.6, near = -0.4, far = far })
+  -- Everyone starts evenly spread out: the first in the middle, the rest to either side.
+  local homes, n = {}, #people
+  for i = 1, n do
+    local seat = math.floor(n / 2) + (i % 2 == 1 and (i + 1) / 2 or 1 - i / 2)
+    if n % 2 == 1 then seat = (n + 1) / 2 + (i % 2 == 1 and (1 - i) / 2 or i / 2) end
+    homes[i] = { i % 2 == 1 and 0.3 or 0.9, (wide - 0.6) * (2 * (seat - 0.5) / n - 1) }
+  end
+  NS.Figures.Show(host.crowd, people, homes, folkPool, project, { y = wide - 0.6, near = -0.4, far = far })
 end
 local function drawScene(cast)
   local me = NS.me

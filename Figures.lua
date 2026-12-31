@@ -32,15 +32,21 @@ local function make(button)
 end
 
 -- Somewhere to walk to, away from where the others are or are heading, so names stay readable.
+-- Mostly they keep to the space between their neighbours; now and then one crosses to somewhere else.
+local ROOM = 1.1 -- how close two of them should stand; less when the window is narrow
 local function wander(f)
-  local best, gap
-  for _ = 1, 8 do
-    local y, near = bounds.y * (random() * 2 - 1), 99
-    for _, o in ipairs(figs) do if o ~= f and o:IsVisible() then near = min(near, abs((o.goal or o).y - y)) end end
-    if not gap or near > gap then best, gap = y, near end
-    if near > bounds.y / 3 then break end
+  local lo, hi, n = -bounds.y, bounds.y, 1
+  for _, o in ipairs(figs) do if o ~= f and o:IsVisible() then n = n + 1 end end
+  local room = min(ROOM, 2 * bounds.y / n * 0.85)
+  for _, o in ipairs(figs) do
+    if o ~= f and o:IsVisible() then
+      local to = o.goal and o.goal.y or o.y
+      if o.y < f.y or o.y == f.y and o.guid < f.guid then lo = max(lo, max(o.y, to) + room) else hi = min(hi, min(o.y, to) - room) end
+    end
   end
-  f.goal = { x = bounds.near + random() * (bounds.far - bounds.near), y = best }
+  local y = hi > lo and lo + random() * (hi - lo) or max(-bounds.y, min(bounds.y, (lo + hi) / 2))
+  if room == ROOM and random() < 0.08 then y = bounds.y * (random() * 2 - 1) end
+  f.goal = { x = bounds.near + random() * (bounds.far - bounds.near), y = y }
 end
 local MOODS = { "walk", "walk", "walk", "stand", "stand", "hop", "look" }
 local function decide(f)
@@ -72,10 +78,12 @@ local function placeWhole(f, lift, step, eyes)
 end
 -- Puts every part in place for this moment. lift: off the ground, step: -1 to 1 through a stride.
 local function place(f, lift, step, eyes)
-  local px, py = project(f.x, f.y, 0)
   local u, b = f.unit, f:GetParent()
-  b:ClearAllPoints(); b:SetPoint("BOTTOM", stage, "BOTTOMLEFT", px, py)
-  local k = max(0.5, 1 - lift / 60)
+  if not f.still then
+    local px, py = project(f.x, f.y, 0)
+    b:ClearAllPoints(); b:SetPoint("BOTTOM", stage, "BOTTOMLEFT", px, py)
+  end
+  local k = max(0.5, 1 - lift / u)
   f.shadow:SetSize(u * 0.95 * k, u * 0.3 * k)
   if f.sheet then return placeWhole(f, lift, step, eyes) end
   local dir, breath = f.flip and -1 or 1, sin(f.clock * 2.6) * 0.008
@@ -105,7 +113,7 @@ local function tick(f, dt)
     end
   elseif f.joy and f.joy > 0 then
     f.joy = f.joy - dt; eyes = "eyesHappy"; lift = abs(sin(f.joy * 8)) * f.spring
-  elseif not NS.db.settings.animate or f.held then eyes = f.held and "eyesHappy" or eyes
+  elseif f.still or not NS.db.settings.animate or f.held then eyes = f.held and "eyesHappy" or eyes
   else
     f.left = f.left - dt
     if f.mood == "walk" and f.goal then
@@ -124,36 +132,62 @@ local function tick(f, dt)
   place(f, lift, step, eyes)
 end
 
+-- Gives a figure the looks of this character. Returns how tall it is; pass a height to get exactly that.
+local function dress(f, c, height)
+  f.race = NS.FigureParts[(c.race or "") .. "2"] and c.race or "Human"
+  f.sex, f.class = c.sex == 3 and 3 or 2, NS.FigureBoots[c.class or ""] and c.class or "WARRIOR"
+  f.sheet = NS.FigureSheets[f.race .. f.sex]
+  local tall = TALL * (f.sheet and 1.16 or 1) -- there's more to see in the painted ones
+  local size = NS.FigureSize[f.race] or 1
+  -- The painted ones are nearly as wide as they're tall, so the big races are only a little bigger than the small ones.
+  height = height or f.sheet and BASE * TALL * 0.88 * (0.5 + 0.5 * size)
+  f.unit = height and height / tall or BASE * size; f.spring = f.unit * (f.still and 0.12 or 0.28); f.showing = nil
+  local boots = NS.FigureBoots[f.class]
+  f.legA:SetVertexColor(boots[1] * 0.85, boots[2] * 0.85, boots[3] * 0.85); f.legB:SetVertexColor(unpack(boots))
+  for _, t in ipairs(f.parts) do t:SetSize(f.unit, f.unit); t:SetShown(not f.sheet) end
+  f.whole:SetShown(f.sheet ~= nil)
+  if f.sheet then
+    f.whole:SetTexture("Interface\\AddOns\\HearthSide\\Art\\" .. f.sheet[1] .. (f.still and "Big" or "")); f.side = f.unit * tall / f.sheet[2]
+  end
+  f.shadow:SetPoint("CENTER", f, "BOTTOM", 0, 1)
+  return f.unit * tall
+end
+-- One big character standing still, for the Gear page. Click it and it hops.
+function Figures.Portrait(parent)
+  local b = CreateFrame("Button", nil, parent)
+  local f = make(b); b.figure = f
+  f.still, f.clock, f.blink, f.flip = true, 0, 4, false
+  b:SetScript("OnClick", function() Figures.Cheer(b, 0.8) end)
+  b:SetScript("OnUpdate", function(_, dt) if f.race then tick(f, min(dt, 0.1)) end end)
+  function b:Put(c)
+    local w, h = parent:GetWidth() - 112, parent:GetHeight() - 66 -- between the columns of gear, above the weapons
+    local painted = NS.FigureSheets[(c.race or "") .. (c.sex == 3 and 3 or 2)]
+    local high = max(60, min(w * (painted and 0.88 or 1.05), h * 0.75))
+    self:ClearAllPoints(); self:SetPoint("BOTTOM", parent, "BOTTOM", 0, 58 + (h - high) / 2); self:SetSize(min(w, high), high)
+    dress(f, c, high); tick(f, 0); self:Show()
+  end
+  return b
+end
+
 -- Shows who's on the page. people: { guid, c, asleep, chosen } in order; homes: where each stands when it first appears.
 -- buttons(i) gives the clickable frame for the i-th; the caller puts the name and signs on it.
 function Figures.Show(on, people, homes, buttons, projection, area)
+  local moved = not bounds or abs(bounds.y - area.y) > 0.3 -- another window, or a new size: everyone takes their place again
   stage, project, bounds = on, projection, area
   for i, who in ipairs(people) do
     local button = buttons(i)
     local f = button.figure
     if not f then f = make(button); button.figure = f; figs[#figs + 1] = f end
     local c = who.c
-    if f.guid ~= who.guid then
+    if f.guid ~= who.guid or moved then
       f.guid, f.clock, f.blink, f.speed, f.joy, f.showing = who.guid, random() * 5, 3 + random() * 3, 0.7 + random() * 0.5, nil, nil
       f.x, f.y, f.flip = homes[i][1], homes[i][2], homes[i][2] > 0
       f.mood, f.left, f.goal = "stand", 0.5 + random() * 2, nil
     end
-    f.race = NS.FigureParts[(c.race or "") .. "2"] and c.race or "Human"
-    f.sex, f.class = c.sex == 3 and 3 or 2, NS.FigureBoots[c.class or ""] and c.class or "WARRIOR"
-    f.unit = BASE * (NS.FigureSize[f.race] or 1); f.spring = f.unit * 0.28; f.showing = nil
+    local high = dress(f, c)
     f.x, f.y = max(area.near, min(area.far, f.x)), max(-area.y, min(area.y, f.y))
     f.asleep = who.asleep
-    local boots = NS.FigureBoots[f.class]
-    f.legA:SetVertexColor(boots[1] * 0.85, boots[2] * 0.85, boots[3] * 0.85); f.legB:SetVertexColor(unpack(boots))
-    f.sheet = NS.FigureSheets[f.race .. f.sex]
-    for _, t in ipairs(f.parts) do t:SetSize(f.unit, f.unit); t:SetShown(not f.sheet) end
-    f.whole:SetShown(f.sheet ~= nil)
-    local high = f.unit * TALL
-    if f.sheet then
-      high = high * 1.16 -- there's more to see in these
-      f.whole:SetTexture("Interface\\AddOns\\HearthSide\\Art\\" .. f.sheet[1]); f.side = high / f.sheet[2]
-    end
-    f.shadow:SetPoint("CENTER", f, "BOTTOM", 0, 1); f.ring:SetPoint("CENTER", f, "BOTTOM", 0, 1); f.ring:SetSize(f.unit * 1.25, f.unit * 0.45)
+    f.ring:SetPoint("CENTER", f, "BOTTOM", 0, 1); f.ring:SetSize(f.unit * 1.25, f.unit * 0.45)
     f.ring:SetShown(who.chosen or false)
     for _, z in ipairs(f.z) do z:SetShown(who.asleep or false) end
     button:SetSize(f.unit * (f.sheet and 1.3 or 0.8), high)

@@ -1,8 +1,11 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-12-31
 
-- New painted artwork for male gnomes, all nine classes.
+- New painted artwork for every class of gnome, human and dwarf, and for male night elves.
+- Characters keep more space between them, and names are never hidden behind someone.
+- The Gear page shows the same artwork as the Gathering. Pick 3D models in Settings to see your real character there.
+- An empty off hand is no longer marked as missing while a two-handed weapon is equipped.
 
 ## [0.1.0] - 2026-12-31
 

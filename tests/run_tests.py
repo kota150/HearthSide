@@ -221,15 +221,38 @@ def little_people_sleep_wave_and_take_mail():
     c('slotFor("P-bo"):Click(); grid(858):Click(); NS.Mail.Fill(); run(2); NS.Mail.Send(); run(.5)'); eq(c.get('fig("P-bo").joy > 1'), True); eq(c.get('slotFor("P-bo").signs.mail.shown'), True)
 
 @test
+def everyone_has_room():
+    for n in range(0, 6):
+        c = client(*[alt('P-%d' % i, 'Alt%s' % chr(65 + i), race='Human', cls='MAGE') for i in range(n)]); c(FOLK + 'slash(""); run(.3)')
+        c('S={}; for g in who():gmatch("%S+") do S[#S+1]=fig(g).y end; table.sort(S); for i=2,#S do assert(S[i]-S[i-1]>1.05, "too close: "..S[i]-S[i-1]) end'); eq(c.get('#S'), n + 1)
+    c("""CLOSE,ALL=0,0; for t=1,1200 do step(1/20); if t%10==0 then local ys={}; for g in who():gmatch("%S+") do ys[#ys+1]=fig(g).y end; table.sort(ys); for i=2,#ys do ALL=ALL+1; if ys[i]-ys[i-1]<.6 then CLOSE=CLOSE+1 end end end end""")
+    assert c.get('CLOSE / ALL') < .15, c.get('CLOSE / ALL')
+    c('openMailbox(); run(.3); S={}; for g in who():gmatch("%S+") do S[#S+1]=fig(g).y end; table.sort(S); for i=2,#S do assert(S[i]-S[i-1]>.8, "too close at the mailbox") end')
+    c("""CLOSE,ALL=0,0; for t=1,1200 do step(1/20); if t%10==0 then local ys={}; for g in who():gmatch("%S+") do ys[#ys+1]=fig(g).y end; table.sort(ys); for i=2,#ys do ALL=ALL+1; if ys[i]-ys[i-1]<.6 then CLOSE=CLOSE+1 end end end end""")
+    assert c.get('CLOSE / ALL') < .1, c.get('CLOSE / ALL')
+    c('closeMailbox(); NS.db.settings.style="models"; NS.UI.Open("alts"); NS.Changed(); run(.5)'); eq(c.get('slotFor("P-0").actor ~= nil'), True)
+
+@test
 def painted_characters():
-    c = client(alt('P-m', 'Pip', cls='MAGE'), alt('P-w', 'Bim', cls='WARLOCK', extra='c.rested.percent=100'), alt('P-f', 'Fay', cls='MAGE', extra='c.sex=3'), BO); c(FOLK + 'slash(""); run(.5)')
+    c = client(alt('P-m', 'Pip', cls='MAGE'), alt('P-w', 'Bim', cls='WARLOCK', extra='c.rested.percent=100'), alt('P-f', 'Fay', cls='MAGE', extra='c.sex=3'), BO); c(FOLK + 'NS.FigureSheets.Gnome3=nil; NS.FigureSheets.Orc2=nil; slash(""); run(.5)')  # as if these had no sheet
     for g in ('P-m', 'P-w'):
         eq(c.get('fig("%s").whole.shown' % g), True); has(c.get('fig("%s").whole.texture' % g), 'GnomeMale'); eq(c.get('fig("%s").hat.shown' % g), False); eq(c.get('fig("%s").eyes.shown' % g), False)
-    eq(c.get('fig("P-f").whole.shown'), False); eq(c.get('fig("P-f").hat.shown'), True)  # no sheet for her yet
+    eq(c.get('fig("P-f").whole.shown'), False); eq(c.get('fig("P-f").hat.shown'), True)
     eq(c.get('math.floor(3*math.min(fig("P-m").whole.coord[1],fig("P-m").whole.coord[2])+.02)'), 1); eq(c.get('math.floor(3*fig("P-w").whole.coord[3]+.02)'), 2)  # the mage and the warlock's squares
     c('L,R=0,0; for i=1,1200 do step(1/20); local f=fig("P-m"); if f.whole.coord[1]>f.whole.coord[2] then L=L+1 else R=R+1 end; assert((f.whole.coord[1]>f.whole.coord[2])==f.flip) end')
     assert c.get('L') > 0 and c.get('R') > 0
     c('n=#frames; NS.db.characters["P-m"].race="Orc"; NS.Changed(); run(.5)'); eq(c.get('fig("P-m").whole.shown'), False); eq(c.get('fig("P-m").hat.shown'), True)
+
+@test
+def the_gear_page_uses_the_artwork():
+    c = client(alt('P-m', 'Pip', cls='MAGE', extra='c.gear={[16]="item:935"}'), BO)
+    c('slash(""); run(.5); LOADS=MODELLOADS; NS.UI.Open("gear","P-m"); run(1); function big() for _,f in ipairs(frames) do local g=rawget(f,"figure"); if g and g.still and f:IsVisible() then return f end end end')
+    has(c.get('big().figure.whole.texture'), 'GnomeMaleBig'); eq(c.get('big().figure.class'), 'MAGE')
+    c('local a,b=RECT(big()),RECT(big().parent); assert(a[1]>=b[1]+50 and a[3]<=b[3]-50 and a[2]>=b[2]+50 and a[4]<=b[4]); big():Click(); run(.2)'); eq(c.get('big().figure.showing'), 'eyesHappy')
+    c('function off() local n=0; NS.Changed(); run(.3); for _,f in ipairs(frames) do if rawget(f,"gap") and f:IsVisible() and f.gap.shown then n=n+1 end end return n end; NS.UI.Open("gear","P-m"); GAPS=off()')
+    c('local old=C_Item.GetItemInfoInstant; C_Item.GetItemInfoInstant=function(i) local a,b,d,_,e=old(i); return a,b,d,"INVTYPE_2HWEAPON",e end'); eq(c.get('off()'), c.get('GAPS') - 1)
+    c('NS.UI.Open("gear","P-bo"); run(.5)'); assert c.get('big()')
+    c('NS.db.settings.style="models"; NS.Changed(); run(.5)'); eq(c.get('big()'), None)
 
 @test
 def three_looks():
