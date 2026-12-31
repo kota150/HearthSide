@@ -67,7 +67,7 @@ python3 tools/check_api.py wow-ui-source/Interface/AddOns   # needs luajit; chec
 python3 tools/make_figures.py                      # redraws the little characters
 python3 tools/make_data.py BUILD CACHE              # rebuilds RecipeData.lua and StandIns.lua for a new game build
 ```
-Gathering spots are a table at the top of `Gathering.lua`. Public domain (Unlicense).
+Gathering spots are a table at the top of `Gathering.lua`.
 
 ## Releasing
 Pushing a version tag builds the ZIP, makes a GitHub release and uploads to CurseForge:
@@ -75,3 +75,6 @@ Pushing a version tag builds the ZIP, makes a GitHub release and uploads to Curs
 git tag v1.0.0-beta1 && git push origin v1.0.0-beta1    # "beta" in the tag marks it as a beta there
 ```
 The CurseForge upload needs `## X-Curse-Project-ID` in `HearthSide.toc` and a `CF_API_KEY` secret on this repo. Without them you still get the GitHub release.
+
+## License
+Copyright (c) 2026 Kota150. All rights reserved. You may download and use HearthSide, but not modify, re-upload or redistribute it without permission. See [LICENSE](LICENSE).

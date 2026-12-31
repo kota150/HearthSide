@@ -1,32 +1,58 @@
 <!--
 CurseForge project settings
   Name:        HearthSide - Alt Management   (a housing addon is already called "Hearthside Housing Games and Tours")
-  Summary:     All your characters in one window, a campfire where they gather, and mail to any of them in a few clicks.
+  Summary:     All your characters in one window: gear, bags, banks, quick mail to alts, and a To Craft list that shows what to farm.
   Categories:  Bags & Inventory, Mail, Professions (pick the closest ones offered)
-  License:     Public Domain (Unlicense), same as the LICENSE file
+  License:     All Rights Reserved, same as the LICENSE file
   Logo:        docs/logo/hearthside-icon.png
 After creating it, add its number to HearthSide.toc:  ## X-Curse-Project-ID: 0000000
-Take in-game screenshots for the Images tab: the Gathering, quick mail, the Alts list, a character page.
+Take in-game screenshots for the Images tab: the Alts tab with the Gathering, quick mail at a mailbox, To Craft, a character page.
 -->
 <!-- Paste everything below this line into the CurseForge project description (Markdown mode). -->
 
 # HearthSide
 
-![Four travellers around a campfire](https://raw.githubusercontent.com/kota150/HearthSide/main/docs/logo/hearthside-icon.png)
+![Hooded travellers around a campfire](https://raw.githubusercontent.com/kota150/HearthSide/main/docs/logo/hearthside-icon.png)
 
 **Your alts, gathered around a fire.**
 
-HearthSide remembers what each of your characters has and shows it on all the others. For **WoW Forever**.
+HearthSide remembers what each of your characters has and shows it on all the others: gear, bags, banks, gold, professions and mail. For **WoW Forever**.
 
-- **The Gathering**: little versions of your characters, wandering around a campfire. Someone's asleep? Fully rested. An envelope? Mail waiting. Level up and they move to an inn, then a city square.
-- **Quick mail**: click a character, click some items, Fill, Send. It splits stacks and spreads big piles over several letters. Nothing goes out until you press Send.
-- **Everything everyone owns**: gear, bags, banks and gold, with a search box.
-- **To Craft**: pick what your alts should make, and see what to farm on your main, down to the raw materials.
-- **Recipe tooltips**: see at a glance which alt can learn the pattern that just dropped.
-- **Notes to your alts** that appear when you log in to them, and a warning before their mail expires.
+## The Gathering
+Your characters, drawn as little people, wander, hop and nap around a campfire at the top of the window. Each one has the look of its race and class: tiny gnomes, horned tauren, mages in starry hats, druids with antlers.
 
-Log in to each character once so HearthSide can meet them. Type `/hs` to start.
+You can see who needs you:
 
-Your characters are drawn as little people with the look of their race and class. Prefer 3D models, or no scene at all and just a list? Pick it in Settings.
+- **Asleep**: fully rested
+- **Envelope**: mail is waiting (red means it expires soon)
+- **Bag**: bags are nearly full
+
+Level up your characters and they move from the campfire to an inn, then to a city square. Prefer 3D models, or no scene and just a list? Choose in Settings.
+
+## Quick mail
+At a mailbox, click a character, click some items, then press **Fill** and **Send**. HearthSide splits stacks for you and spreads big piles over several letters. Nothing goes out until you press Send.
+
+## To Craft
+Farm on your main for the things your alts can make. Pick what you want crafted and HearthSide adds up the materials: what to farm, what to buy from a vendor, what to make first, and what you already have on any character. Keep the farming list on screen while you're out, then use **Select To Craft items** at a mailbox to pick out what that crafter needs.
+
+## And more
+- **Search everything**: find any item in anyone's bags or bank.
+- **Recipe tooltips**: see which alt knows a recipe, can learn it, or needs more skill.
+- **Notes to your alts**: they appear when you log in to that character.
+- **Mail warnings**: a heads-up at login before another character's mail expires.
+
+## Getting started
+1. Log in to each character once so HearthSide can meet them. An addon only sees the character you're playing.
+2. Open each one's bank, and its profession windows, once.
+3. Click the minimap button or type `/hs`.
+
+| Command | What it does |
+| --- | --- |
+| `/hs` | Open HearthSide |
+| `/hs camp` | Just the Gathering, in a small window |
+| `/hs craft` | The To Craft list |
+| `/hs search linen` | Search everyone's items |
+
+Works alongside GuildHold.
 
 Found a bug or have an idea? Tell me on [GitHub](https://github.com/kota150/HearthSide/issues).
