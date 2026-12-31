@@ -32,7 +32,7 @@ Signs show who needs you: **asleep** is fully rested, an **envelope** is mail wa
 
 The newest spot is used unless you pick one in Settings. Spots stay unlocked for good.
 
-Everyone is a little character with the look of its race and class, wandering about the scene. Point at one and it stops for you. Every race has painted artwork except skyborne, who have simpler drawings for now.
+Everyone is a little character with the look of its race and class, wandering about the scene. Point at one and it stops for you. Every race and class has its own painted artwork.
 
 Settings has two other choices: **3D models** (stand-ins of the same race and gender, because the game can't draw a character that's logged out) or **just a list**. With 3D models on, the Gear page shows your real character too.
 

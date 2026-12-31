@@ -21,7 +21,7 @@ HearthSide remembers what each of your characters has and shows it on all the ot
 ![The Alts tab, with characters gathered in an inn](https://raw.githubusercontent.com/kota150/HearthSide/main/docs/screenshots/alts.png)
 
 ## The Gathering
-Your characters wander, hop and nap around a campfire at the top of the window. Each one has the look of its race and class: pink-haired gnomes, bearded dwarves, mages in starry hats, druids with antlers. Every race has painted artwork except skyborne, who have simpler drawings for now.
+Your characters wander, hop and nap around a campfire at the top of the window. Each one has the look of its race and class: pink-haired gnomes, bearded dwarves, mages in starry hats, druids with antlers. Every race and class has its own painted artwork.
 
 You can see who needs you:
 

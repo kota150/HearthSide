@@ -234,7 +234,7 @@ def everyone_has_room():
 
 @test
 def painted_characters():
-    c = client(alt('P-m', 'Pip', cls='MAGE'), alt('P-w', 'Bim', cls='WARLOCK', extra='c.rested.percent=100'), alt('P-f', 'Fay', cls='MAGE', extra='c.sex=3'), BO); c(FOLK + 'NS.FigureSheets.Gnome3=nil; NS.FigureSheets.Orc2=nil; slash(""); run(.5)')  # as if these had no sheet
+    c = client(alt('P-m', 'Pip', cls='MAGE'), alt('P-w', 'Bim', cls='WARLOCK', extra='c.rested.percent=100'), alt('P-f', 'Fay', cls='MAGE', extra='c.sex=3'), BO); c(FOLK + 'NS.FigureSheets.Gnome3=nil; NS.FigureSheets.Orc2=nil; NS.FigureSheets.Skyborne2=nil; slash(""); run(.5)')  # as if these had no sheet
     for g in ('P-m', 'P-w'):
         eq(c.get('fig("%s").whole.shown' % g), True); has(c.get('fig("%s").whole.texture' % g), 'GnomeMale'); eq(c.get('fig("%s").hat.shown' % g), False); eq(c.get('fig("%s").eyes.shown' % g), False)
     eq(c.get('fig("P-f").whole.shown'), False); eq(c.get('fig("P-f").hat.shown'), True)
