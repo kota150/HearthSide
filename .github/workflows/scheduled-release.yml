@@ -4,9 +4,15 @@
 # tests, and only if they pass pushes main and the tag, then starts "Package and release" on that tag.
 name: Scheduled release
 on:
-  schedule: # GitHub often starts these late, so they begin early and wait. The second is a spare.
+  schedule: # GitHub often starts these late, or skips them, so there are several. Early ones wait for 6:00, late ones catch up.
+    - cron: "23 8 1-6 1 *"
+    - cron: "53 9 1-6 1 *"
     - cron: "7 11 1-6 1 *"
     - cron: "41 11 1-6 1 *"
+    - cron: "11 12 1-6 1 *"
+    - cron: "37 12 1-6 1 *"
+    - cron: "17 13 1-6 1 *"
+    - cron: "47 14 1-6 1 *"
   workflow_dispatch: # a rehearsal: merges and tests every waiting version, and publishes nothing
 permissions:
   contents: write
@@ -16,7 +22,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     env:
       GH_TOKEN: ${{ github.token }}
       PLAN: |
